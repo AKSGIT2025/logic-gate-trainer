@@ -1,0 +1,141 @@
+# Logic Gate Quiz & Truth Table Practice Trainer
+
+A static web app for practising digital logic: predicting gate outputs, tracing
+signals through multi-gate circuits, building truth tables, and simplifying
+Boolean expressions with Karnaugh maps and the Quine-McCluskey method. Every
+answer gets immediate, step-by-step feedback, which makes it useful for viva
+preparation and self-study.
+
+B.Tech 2nd year Digital Electronics project, RTU Kota.
+Team: Akshat Vaishnav, Anushka Sharma, Raghav Shukla.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 18 or newer. There is nothing to install.
+
+```sh
+node serve.js
+```
+
+Then open <http://localhost:8000>.
+
+> Opening `index.html` by double-clicking will **not** work. Browsers block
+> JavaScript modules on `file://` pages, so the app must be served over http.
+> Any static server works, for example `npx serve` or `python -m http.server`.
+
+## Run the tests
+
+```sh
+npm test        # same as: node --test
+```
+
+Every logic function is pure and unit-tested. A feature counts as done only
+when its tests pass. The GitHub Actions workflow runs the same tests on every
+push and deploys to GitHub Pages only if they pass.
+
+## Features and syllabus coverage
+
+Syllabus: RTU Digital Electronics. The sidebar groups every topic by unit,
+and the **Start here** page suggests an order to study them in.
+
+### Phase 1
+
+| Feature | What it does | Syllabus |
+|---|---|---|
+| Gate library | AND, OR, NOT, NAND, NOR, XOR as pure functions, with symbols and truth tables on the **Gate reference** page | Unit 1: logic gates, universal gates |
+| Gate quiz | Random circuits of 2–3 gates with random 0/1 inputs; about one in three practises a De Morgan form | Units 1–2: gates, Boolean algebra, De Morgan's laws |
+| Scoring | Correct, incorrect, total, accuracy and streak; kept in the browser between visits | — |
+| Wire trace | After a wrong answer, shows each gate's inputs and output in signal order, ending at the final output | Unit 1: multi-level gate circuits |
+| Truth-table verifier | Type any expression (up to 8 variables) to get its truth table and minterms; mistakes are reported with the exact column | Unit 2: truth tables, canonical SOP, minterms |
+| Minimization | Karnaugh map (2–4 variables) with the chosen groups, plus the Quine-McCluskey prime implicants, essential prime implicants and minimal SOP | Unit 2: K-map and Quine-McCluskey minimization |
+| Simplification check | Accepts your simplified form only if it is logically equivalent; otherwise shows an input where the two differ | Unit 2: Boolean simplification |
+| Circuit builder | Drag gates, switches and lamps onto a board and wire them up. Wires light up when they carry a 1, and the Boolean expression and truth table of the circuit update live. Tasks such as "XOR from NAND gates only", "half adder" and "majority vote" are checked automatically | Units 1–2: universal gates, realising expressions as circuits |
+
+### Phase 2
+
+| Feature | What it does | Syllabus |
+|---|---|---|
+| Combinational quiz | Half/full adder, half/full subtractor, 2-to-4 and 3-to-8 decoders, 2-to-1 and 4-to-1 multiplexers, BCD-to-7-segment (click the segments that light up). After checking: the equations and the truth table with your row highlighted | Unit 4: combinational circuits |
+| Flip-flop trace | Predict Q after each of 6 clock pulses for SR, JK, D and T flip-flops. After checking: what each edge did (set, reset, toggle, no change) and a timing diagram | Unit 5: flip-flops, characteristic tables |
+| Counter quiz | Predict the next 3 states of binary up/down and mod-n counters (mod-4 to mod-16), with a state diagram showing the path | Unit 5: synchronous counters, state diagrams |
+
+## Writing expressions
+
+| Operation | Type any of | Example |
+|---|---|---|
+| OR | `+` `\|` | `A + B` |
+| AND | `·` `*` `&` `.` or letters side by side | `A·B`, `AB` |
+| NOT | `'` after, or `!` `~` before | `A'`, `!A`, `(A + B)'` |
+| XOR | `^` `⊕` | `A ^ B` |
+| Grouping | `( )` | `(A + B)·C` |
+| Constants | `0` `1` | `A + 0` |
+
+Variables are single letters (A–Z, either case). Operator precedence, highest
+first: **NOT, AND, XOR, OR**. So `A + BC'` means `A + (B·(C'))`.
+
+## How it works
+
+All the logic is built on one idea: an expression is a **tree of gates**.
+
+```
+"(A·B)' + C"   →   parse   →        OR
+                                   /  \
+                               NAND    C
+                               /  \
+                              A    B
+```
+
+- **Evaluate:** work out each gate's inputs first, then apply the gate, the
+  same way a signal moves through a real circuit (`js/parser.js`).
+- **Wire trace:** record every gate's output during evaluation. The last
+  step is always the final output.
+- **Truth table:** evaluate the tree for every input combination
+  (`js/minimize.js`).
+- **Equivalence:** two expressions are equivalent when their truth tables
+  match on every row. The simplification check uses this.
+- **Quine-McCluskey:**
+  1. Group the minterms by their number of 1s.
+  2. Repeatedly combine terms that differ in one bit. Terms that never
+     combine are the prime implicants.
+  3. Pick the essential prime implicants.
+  4. Cover the remaining minterms with the fewest extra terms.
+- **Circuit builder:** each lamp's expression is found by following the wires
+  back to the switches, building the same kind of tree. Tasks are checked
+  by comparing truth tables.
+- **Flip-flops:** each type is its characteristic equation, for example
+  JK: Q⁺ = J·Q' + K'·Q. One call is one clock edge.
+- **Counters:** next state = present state ± 1, wrapping at n. The tests
+  check this against a gate-level model built from T flip-flops (bit i
+  toggles when all lower bits are 1 for up, or all 0 for down).
+- **Quiz:** questions are built directly as gate trees, so every expression
+  is valid. The generator rejects trees with a gate whose output never
+  changes (like `A·A'`) and double negations.
+
+## Project structure
+
+```
+index.html             page layout: sidebar and one section per topic
+css/style.css          styles
+js/gates.js            the six gates (pure functions)
+js/parser.js           text → gate tree; evaluate; wire trace; tree → text
+js/minimize.js         truth tables, equivalence, Quine-McCluskey, K-map layout
+js/quiz.js             random gate-quiz questions and scoring
+js/circuit.js          circuit builder logic: wiring rules, simulation, expressions, tasks
+js/combinational.js    adders, subtractors, decoders, multiplexers, 7-segment decoder
+js/flipflops.js        SR/JK/D/T flip-flops, counters (also built from T flip-flops)
+js/app.js              starts every section, shows one page at a time
+js/ui/                 page code only (no logic): one file per section
+tests/                 unit tests for every logic module (node --test)
+serve.js               small local web server (Node built-ins only)
+```
+
+No frameworks, libraries, CDNs or network calls: plain HTML, CSS and
+JavaScript.
+
+## Deploying to GitHub Pages
+
+1. Push this folder to a GitHub repository on the `main` branch.
+2. In the repository, open **Settings → Pages** and set **Source** to
+   **GitHub Actions**.
+3. Each push to `main` runs the tests. If they pass, the site is published
+   at `https://<username>.github.io/<repository>/`.

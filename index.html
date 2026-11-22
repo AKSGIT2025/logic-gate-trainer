@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logic Gate Trainer</title>
+  <meta name="description" content="Practise digital electronics: logic gates, truth tables, K-maps, circuit building, combinational circuits, flip-flops and counters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 6h10a10 10 0 0 1 0 20H6z' fill='%23F2A900' stroke='%2314233C' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <!-- ================= Sidebar: topics grouped by syllabus unit ================= -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="#home">
+          <svg class="brand-mark" viewBox="0 0 100 60" aria-hidden="true">
+            <path d="M0 20H20M0 40H20M70 30H100" />
+            <path class="brand-body" d="M20 10H50A20 20 0 0 1 50 50H20Z" />
+          </svg>
+          <span>
+            <span class="brand-name">Logic Gate Trainer</span>
+            <span class="brand-sub">Digital electronics practice</span>
+          </span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav">Topics</button>
+      </div>
+
+      <nav id="site-nav" class="site-nav" aria-label="Topics">
+        <a href="#home" data-page="home">Start here</a>
+
+        <p class="nav-group">Unit 1: Logic gates</p>
+        <a href="#gates" data-page="gates">Gate reference</a>
+        <a href="#quiz" data-page="quiz">Gate quiz</a>
+
+        <p class="nav-group">Unit 2: Boolean algebra</p>
+        <a href="#table" data-page="table">Truth tables and K-maps</a>
+        <a href="#builder" data-page="builder">Circuit builder</a>
+
+        <p class="nav-group">Unit 4: Combinational circuits</p>
+        <a href="#combinational" data-page="combinational">Adders, decoders, MUX</a>
+
+        <p class="nav-group">Unit 5: Sequential circuits</p>
+        <a href="#flipflops" data-page="flipflops">Flip-flops</a>
+        <a href="#counters" data-page="counters">Counters</a>
+      </nav>
+
+      <p class="legend"><span class="bit bit-1">1</span> HIGH (on) <span class="bit bit-0">0</span> LOW (off)</p>
+    </aside>
+
+    <main id="main" tabindex="-1">
+
+      <!-- ================= Start here ================= -->
+      <section class="page" id="page-home" aria-labelledby="home-title">
+        <header class="page-head">
+          <h1 id="home-title">Practise digital electronics, one topic at a time</h1>
+          <p class="page-intro">Every exercise checks your answer straight away. When you get one wrong, it shows the working so you can see why.</p>
+        </header>
+
+        <h2 class="section-title">Suggested study path</h2>
+        <ol class="study-path">
+          <li><a href="#gates"><strong>Learn the six gates</strong><span>Symbols, expressions and truth tables of AND, OR, NOT, NAND, NOR and XOR.</span><em>Unit 1</em></a></li>
+          <li><a href="#quiz"><strong>Predict gate outputs</strong><span>Work out the output of small circuits, including De Morgan forms.</span><em>Unit 1</em></a></li>
+          <li><a href="#table"><strong>Truth tables and K-maps</strong><span>Type an expression to get its truth table, K-map and simplest form.</span><em>Unit 2</em></a></li>
+          <li><a href="#builder"><strong>Build circuits</strong><span>Wire gates together and watch the signals, or take on a challenge.</span><em>Unit 2</em></a></li>
+          <li><a href="#combinational"><strong>Combinational circuits</strong><span>Adders, subtractors, decoders, multiplexers and the 7-segment decoder.</span><em>Unit 4</em></a></li>
+          <li><a href="#flipflops"><strong>Flip-flops</strong><span>Follow Q through a clock sequence for SR, JK, D and T flip-flops.</span><em>Unit 5</em></a></li>
+          <li><a href="#counters"><strong>Counters</strong><span>Predict the next states of up, down and mod-n counters.</span><em>Unit 5</em></a></li>
+        </ol>
+      </section>
+
+      <!-- ================= Gate reference ================= -->
+      <section class="page" id="page-gates" aria-labelledby="gates-title" hidden>
+        <header class="page-head">
+          <h1 id="gates-title">Gate reference</h1>
+          <p class="page-intro">The six basic gates. Each truth table is produced by the same gate functions the exercises use.</p>
+          <p class="key-idea"><strong>Key idea:</strong> NAND and NOR are universal gates. Any circuit can be built from either one alone.</p>
+        </header>
+        <div class="gate-grid" id="gate-grid"></div>
+      </section>
+
+      <!-- ================= Gate quiz ================= -->
+      <section class="page" id="page-quiz" aria-labelledby="quiz-title" hidden>
+        <header class="page-head">
+          <h1 id="quiz-title">Gate quiz</h1>
+          <p class="page-intro">Look at the input values, then predict the circuit's output.</p>
+          <p class="key-idea"><strong>Key idea:</strong> work from the inputs to the output, one gate at a time. Brackets are worked out first.</p>
+        </header>
+
+        <div class="quiz-layout">
+          <div class="card question-area">
+            <p class="question-prompt">What is the output?</p>
+            <p class="expression-hero" id="quiz-expression" aria-live="polite"></p>
+            <ul class="input-list" id="quiz-inputs" aria-label="Input values"></ul>
+
+            <div class="answer-row" id="quiz-answer-row">
+              <button class="answer-btn" data-answer="0">Output 0</button>
+              <button class="answer-btn" data-answer="1">Output 1</button>
+              <span class="key-hint">or press <kbd>0</kbd> / <kbd>1</kbd></span>
+            </div>
+
+            <div class="feedback" id="quiz-feedback" aria-live="polite"></div>
+            <div id="quiz-trace"></div>
+
+            <div class="next-row" id="quiz-next-row" hidden>
+              <button class="btn-primary" id="quiz-next">Next question</button>
+              <button class="btn-quiet" id="quiz-show-trace" hidden>Show the working</button>
+              <span class="key-hint">or press <kbd>Enter</kbd></span>
+            </div>
+          </div>
+
+          <aside class="scoreboard" aria-label="Score">
+            <h2>Your score</h2>
+            <dl class="score-grid">
+              <div><dt>Correct</dt><dd id="score-correct">0</dd></div>
+              <div><dt>Incorrect</dt><dd id="score-incorrect">0</dd></div>
+              <div><dt>Total</dt><dd id="score-total">0</dd></div>
+              <div><dt>Accuracy</dt><dd id="score-accuracy">0%</dd></div>
+            </dl>
+            <p class="streak">Streak <strong id="score-streak">0</strong>, best <strong id="score-best">0</strong></p>
+            <button class="btn-quiet" id="score-reset">Reset score</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= Truth tables and K-maps ================= -->
+      <section class="page" id="page-table" aria-labelledby="table-title" hidden>
+        <header class="page-head">
+          <h1 id="table-title">Truth tables and K-maps</h1>
+          <p class="page-intro">Type a Boolean expression. You get its truth table, its K-map and its simplest sum-of-products form.</p>
+          <p class="key-idea"><strong>Key idea:</strong> two expressions are equal when their truth tables match on every row.</p>
+        </header>
+
+        <form class="card expr-form" id="table-form" autocomplete="off">
+          <label for="table-input">Boolean expression</label>
+          <div class="input-row">
+            <input id="table-input" class="expr-input" type="text" spellcheck="false" placeholder="e.g. A'B + AB' + C" aria-describedby="syntax-help table-error">
+            <button class="btn-primary" type="submit">Build truth table</button>
+          </div>
+          <p class="syntax-help" id="syntax-help">
+            OR <code>+</code> &nbsp; AND <code>·</code> or <code>*</code> or letters together (<code>AB</code>) &nbsp;
+            NOT <code>A'</code> or <code>!A</code> &nbsp; XOR <code>^</code>
+          </p>
+          <p class="examples">Examples:
+            <button type="button" class="example">A'B + AB'</button>
+            <button type="button" class="example">(A·B)' + C</button>
+            <button type="button" class="example">AB + A'C + BC</button>
+            <button type="button" class="example">!(A + B)·(C ^ D)</button>
+          </p>
+          <div class="parse-error" id="table-error" role="alert"></div>
+        </form>
+
+        <div id="table-results" hidden>
+          <div class="results-layout">
+            <div class="card">
+              <h2>Truth table</h2>
+              <p class="subtle" id="table-summary"></p>
+              <div class="table-scroll" id="table-output"></div>
+            </div>
+            <div class="card">
+              <h2>Simplest form</h2>
+              <div id="kmap-output"></div>
+              <div id="qm-output"></div>
+            </div>
+          </div>
+
+          <form class="card expr-form simplify-form" id="simplify-form" autocomplete="off">
+            <h2>Check your own simplification</h2>
+            <label for="simplify-input">Your simplified form of <span class="mono" id="simplify-original"></span></label>
+            <div class="input-row">
+              <input id="simplify-input" class="expr-input" type="text" spellcheck="false" placeholder="type your answer">
+              <button class="btn-primary" type="submit">Check</button>
+            </div>
+            <div id="simplify-result" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= Circuit builder ================= -->
+      <section class="page" id="page-builder" aria-labelledby="builder-title" hidden>
+        <header class="page-head">
+          <h1 id="builder-title">Circuit builder</h1>
+          <p class="page-intro">Add parts, wire them together, and flip the switches to test your circuit.</p>
+          <p class="key-idea"><strong>Key idea:</strong> every circuit has a Boolean expression, and every expression can be built as a circuit.</p>
+        </header>
+
+        <div class="card builder-task">
+          <label for="challenge-select">Task</label>
+          <select id="challenge-select"></select>
+          <p id="challenge-text" class="challenge-text"></p>
+          <details id="challenge-hint" class="hint"><summary>Show a hint</summary><p></p></details>
+          <div class="challenge-actions">
+            <button class="btn-primary" id="challenge-check">Check my circuit</button>
+          </div>
+          <div id="challenge-result" aria-live="polite"></div>
+        </div>
+
+        <div class="card builder">
+          <div class="toolbar" role="toolbar" aria-label="Add parts">
+            <span class="toolbar-label">Add</span>
+            <div class="toolbar-parts" id="builder-palette"></div>
+            <span class="toolbar-spacer"></span>
+            <button class="btn-quiet" id="builder-delete" disabled>Delete selected</button>
+            <button class="btn-quiet" id="builder-clear">Clear board</button>
+          </div>
+          <p class="builder-help">
+            <strong>Wire:</strong> drag from the dot on the right of a part to a dot on the left of another.
+            <strong>Switch:</strong> click it to flip 0/1.
+            <strong>Remove:</strong> click a part or wire, then press Delete.
+          </p>
+          <div class="board-scroll">
+            <svg id="board" class="board" viewBox="0 0 900 520" tabindex="0" role="application" aria-label="Circuit board"></svg>
+          </div>
+          <p class="builder-status" id="builder-status" aria-live="polite"></p>
+        </div>
+
+        <div class="card">
+          <h2>Your circuit</h2>
+          <div id="builder-expressions"></div>
+          <div class="table-scroll" id="builder-table"></div>
+        </div>
+      </section>
+
+      <!-- ================= Combinational circuits ================= -->
+      <section class="page" id="page-combinational" aria-labelledby="comb-title" hidden>
+        <header class="page-head">
+          <h1 id="comb-title">Combinational circuits</h1>
+          <p class="page-intro">Choose a circuit. Set each output to what the circuit would give for these inputs, then check.</p>
+          <p class="key-idea"><strong>Key idea:</strong> a combinational circuit has no memory. Its outputs depend only on the inputs right now.</p>
+        </header>
+
+        <div class="picker" id="comb-picker" role="group" aria-label="Choose a circuit"></div>
+
+        <div class="card comb-card">
+          <h2 id="comb-name"></h2>
+          <p class="subtle" id="comb-about"></p>
+          <div class="block-diagram" id="comb-diagram"></div>
+          <div class="action-row">
+            <button class="btn-primary" id="comb-check">Check answer</button>
+            <button class="btn-quiet" id="comb-new">New inputs</button>
+            <span class="mini-score" id="comb-score"></span>
+          </div>
+          <div id="comb-feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ================= Flip-flops ================= -->
+      <section class="page" id="page-flipflops" aria-labelledby="ff-title" hidden>
+        <header class="page-head">
+          <h1 id="ff-title">Flip-flops</h1>
+          <p class="page-intro">The clock ticks several times. Predict Q after each tick, then check.</p>
+          <p class="key-idea"><strong>Key idea:</strong> a flip-flop only changes at a clock edge. Between edges it remembers Q.</p>
+        </header>
+
+        <div class="picker" id="ff-picker" role="group" aria-label="Choose a flip-flop"></div>
+
+        <div class="ff-layout">
+          <div class="card">
+            <h2 id="ff-question"></h2>
+            <div class="table-scroll" id="ff-table"></div>
+            <div class="action-row">
+              <button class="btn-primary" id="ff-check">Check answer</button>
+              <button class="btn-quiet" id="ff-new">New sequence</button>
+              <span class="mini-score" id="ff-score"></span>
+            </div>
+            <div id="ff-feedback" aria-live="polite"></div>
+            <div id="ff-timing"></div>
+          </div>
+          <aside class="card study-card" id="ff-study" aria-label="Flip-flop summary"></aside>
+        </div>
+      </section>
+
+      <!-- ================= Counters ================= -->
+      <section class="page" id="page-counters" aria-labelledby="counter-title" hidden>
+        <header class="page-head">
+          <h1 id="counter-title">Counters</h1>
+          <p class="page-intro">Given the present state, set the bits of the next three states, then check.</p>
+          <p class="key-idea"><strong>Key idea:</strong> a mod-n counter steps through n states and then starts again.</p>
+        </header>
+
+        <div class="card counter-controls">
+          <label for="counter-select">Counter</label>
+          <select id="counter-select"></select>
+        </div>
+
+        <div class="counter-layout">
+          <div class="card">
+            <h2 id="counter-question"></h2>
+            <div id="counter-answers"></div>
+            <div class="action-row">
+              <button class="btn-primary" id="counter-check">Check answer</button>
+              <button class="btn-quiet" id="counter-new">New question</button>
+              <span class="mini-score" id="counter-score"></span>
+            </div>
+            <div id="counter-feedback" aria-live="polite"></div>
+          </div>
+          <div class="card">
+            <h2>State diagram</h2>
+            <div id="counter-diagram"></div>
+            <p class="subtle" id="counter-diagram-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Logic Gate Quiz &amp; Truth Table Practice Trainer. B.Tech Digital Electronics project, RTU Kota.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

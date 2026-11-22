@@ -1,0 +1,12 @@
+{
+  "name": "logic-gate-quiz-trainer",
+  "version": "1.0.0",
+  "description": "Logic Gate Quiz & Truth Table Practice Trainer (RTU Digital Electronics project)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
