@@ -10,6 +10,7 @@ import { initBuilder } from './ui/builder-ui.js';
 import { initCombinational } from './ui/comb-ui.js';
 import { initFlipFlops } from './ui/ff-ui.js';
 import { initCounters } from './ui/counter-ui.js';
+import { initPapers } from './ui/papers-ui.js';
 
 const pages = [...document.querySelectorAll('.page')];
 const links = [...document.querySelectorAll('.site-nav a')];
@@ -17,7 +18,7 @@ const menuButton = document.getElementById('menu-toggle');
 
 /** Show the page named in the address and mark its link as current. */
 function showPage(focusHeading) {
-  const name = location.hash.slice(1) || 'home';
+  const name = location.hash.slice(1).split('?')[0] || 'home';
   const page = document.getElementById(`page-${name}`) ?? document.getElementById('page-home');
   for (const p of pages) p.hidden = p !== page;
   for (const a of links) {
@@ -48,4 +49,5 @@ initBuilder();
 initCombinational();
 initFlipFlops();
 initCounters();
+initPapers();
 showPage(false);

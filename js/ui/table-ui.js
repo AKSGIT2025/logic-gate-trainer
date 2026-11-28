@@ -5,6 +5,8 @@
 
 import { parse, toString, ParseError } from '../parser.js';
 import { truthTable, minimize, kmapLayout, covers, patternToTerm, equivalent, literalCount } from '../minimize.js';
+import { looksLikeTermList, parseTermList, termTable, minimizeTerms, matchesTerms } from '../minterms.js';
+import { hashParams } from './dom.js';
 import { el, bit, replaceChildren } from './dom.js';
 
 // Colours used to outline K-map groups (one per chosen term).
@@ -27,25 +29,40 @@ export function initTruthTable() {
   function build(text) {
     replaceChildren($('table-error'));
     $('table-input').removeAttribute('aria-invalid');
-    let tree;
+    const isTermList = looksLikeTermList(text);
+    let tree = null;
+    let spec = null;
     let table;
+    let result;
     try {
-      tree = parse(text);
-      table = truthTable(tree);
+      if (isTermList) {
+        // Exam-style notation: F(A,B,C,D) = Σm(…) + d(…), or ΠM(…).
+        spec = parseTermList(text);
+        table = termTable(spec);
+        result = minimizeTerms(spec);
+      } else {
+        tree = parse(text);
+        table = truthTable(tree);
+        result = minimize(tree);
+      }
     } catch (err) {
-      if (err instanceof ParseError || /Too many variables/.test(err.message)) return showError(text, err);
+      if (isTermList || err instanceof ParseError || /Too many variables/.test(err.message)) return showError(text, err);
       throw err;
     }
-    const result = minimize(tree);
-    current = { text, tree, result };
+    current = { text, tree, spec, result };
 
     const ones = result.minterms.length;
+    const dcs = result.dontCares?.length ?? 0;
     $('table-summary').textContent = table.variables.length === 0
       ? 'No variables: this expression is a constant.'
-      : `${table.variables.length} variable${table.variables.length > 1 ? 's' : ''}, ${table.rows.length} rows, output is 1 in ${ones} row${ones === 1 ? '' : 's'}.`;
-    replaceChildren($('table-output'), renderTable(table, toString(tree)));
+      : `${table.variables.length} variable${table.variables.length > 1 ? 's' : ''}, ${table.rows.length} rows, output is 1 in ${ones} row${ones === 1 ? '' : 's'}`
+        + (dcs ? `, and a don't care (X) in ${dcs}.` : '.');
+    replaceChildren($('table-output'), renderTable(table, tree ? toString(tree) : 'F'));
     replaceChildren($('kmap-output'), renderKmap(result));
     replaceChildren($('qm-output'), renderQM(result));
+    if (spec?.form === 'POS') {
+      $('qm-output').prepend(el('p', { class: 'subtle' }, `ΠM lists the rows where F = 0, so F = 1 in all the other rows: Σm(${spec.minterms.join(', ')}).`));
+    }
 
     $('simplify-original').textContent = text;
     $('simplify-input').value = '';
@@ -65,7 +82,13 @@ export function initTruthTable() {
         el('pre', { class: 'error-pointer', 'aria-hidden': 'true' }, text, '\n', ' '.repeat(err.column - 1), '^')));
       return;
     }
-    const { equivalent: same, counterexample } = equivalent(current.tree, tree);
+    const verdict = current.spec ? matchesTerms(tree, current.spec) : equivalent(current.tree, tree);
+    if (verdict.unknownVariables) {
+      replaceChildren($('simplify-result'), el('div', { class: 'result-box is-wrong' },
+        el('p', {}, `The function only uses ${current.spec.vars.join(', ')}, but your answer uses ${verdict.unknownVariables.join(', ')}.`)));
+      return;
+    }
+    const { equivalent: same, counterexample } = verdict;
     if (same) {
       const yours = countLiterals(tree);
       const best = current.result.literals;
@@ -100,6 +123,16 @@ export function initTruthTable() {
       $('table-input').value = b.textContent;
       build(b.textContent);
     }));
+
+  // A link like #table?f=Σm(0,2,5) opens this page with that function worked out.
+  function fromAddress() {
+    const { page, params } = hashParams();
+    if (page !== 'table' || !params.f) return;
+    $('table-input').value = params.f;
+    build(params.f);
+  }
+  window.addEventListener('hashchange', fromAddress);
+  fromAddress();
 }
 
 /** Count literal appearances (each variable occurrence) in a tree. */
@@ -118,7 +151,7 @@ function renderTable(table, label) {
     el('tr', { class: r.output ? 'row-high' : null },
       el('td', { class: 'row-no' }, String(r.index)),
       table.variables.map((v) => el('td', {}, String(r.inputs[v]))),
-      el('td', { class: 'out-col' }, bit(r.output))));
+      el('td', { class: 'out-col' }, r.output === 'X' ? el('span', { class: 'bit bit-x', title: "don't care" }, 'X') : bit(r.output))));
   return el('table', { class: 'truth-table' }, el('thead', {}, head), el('tbody', {}, body));
 }
 
@@ -132,6 +165,7 @@ function renderKmap(result) {
   }
   const k = kmapLayout(vars);
   const ones = new Set(result.minterms);
+  const dontCares = new Set(result.dontCares ?? []);
   const groupsOf = (m) => result.selected
     .map((p, i) => (covers(p, m) ? i : -1))
     .filter((i) => i >= 0);
@@ -144,9 +178,9 @@ function renderKmap(result) {
     el('tr', {},
       el('th', { scope: 'row' }, k.rowLabels[r]),
       cellRow.map((m) => {
-        const value = ones.has(m) ? 1 : 0;
+        const value = ones.has(m) ? 1 : dontCares.has(m) ? 'X' : 0;
         const groups = value ? groupsOf(m) : [];
-        return el('td', { class: `kmap-cell kmap-${value}`, title: `minterm ${m}` },
+        return el('td', { class: `kmap-cell kmap-${value === 'X' ? 'x' : value}`, title: value === 'X' ? `don't care ${m}` : `minterm ${m}` },
           el('span', { class: 'kmap-value' }, String(value)),
           el('span', { class: 'kmap-index' }, `m${m}`),
           groups.length
@@ -172,7 +206,8 @@ function renderQM(result) {
   return el('div', { class: 'qm' },
     el('h3', {}, 'Quine-McCluskey'),
     el('p', {}, el('span', { class: 'subtle' }, 'Minterms '),
-      el('span', { class: 'mono' }, mins.length ? `Σm(${mins.join(', ')})` : 'none (always 0)')),
+      el('span', { class: 'mono' }, mins.length ? `Σm(${mins.join(', ')})` : 'none (always 0)'),
+      result.dontCares?.length ? el('span', { class: 'mono' }, ` + d(${result.dontCares.join(', ')})`) : null),
     result.primeImplicants.length
       ? el('div', {},
         el('p', { class: 'subtle' }, 'Prime implicants (essential ones are marked):'),

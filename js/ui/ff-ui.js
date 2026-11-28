@@ -4,7 +4,7 @@
  */
 
 import { FLIP_FLOPS, summaryTable, generateFlipFlopQuestion } from '../flipflops.js';
-import { el, bit, replaceChildren, bitToggle, toggleValue, markToggle, miniScore, picker } from './dom.js';
+import { el, bit, replaceChildren, bitToggle, toggleValue, markToggle, miniScore, picker, hashParams } from './dom.js';
 import { svgEl } from './symbols.js';
 
 const PULSES = 6;
@@ -89,6 +89,13 @@ export function initFlipFlops() {
   $('ff-check').addEventListener('click', check);
   $('ff-new').addEventListener('click', newQuestion);
 
+  // A link like #flipflops?ff=SR opens that flip-flop.
+  const { page: startPage, params: startParams } = hashParams();
+  if (startPage === 'flipflops' && FLIP_FLOPS[startParams.ff]) type = startParams.ff;
+  window.addEventListener('hashchange', () => {
+    const { page, params } = hashParams();
+    if (page === 'flipflops' && FLIP_FLOPS[params.ff] && params.ff !== type) select(params.ff, true);
+  });
   select(type);
   showStudyCard();
   newQuestion();

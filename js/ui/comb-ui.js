@@ -4,7 +4,7 @@
  */
 
 import { CIRCUITS, SEGMENTS, circuitTable, circuitGroups, generateCombinationalQuestion, checkOutputs } from '../combinational.js';
-import { el, bit, replaceChildren, bitToggle, toggleValue, markToggle, miniScore } from './dom.js';
+import { el, bit, replaceChildren, bitToggle, toggleValue, markToggle, miniScore, hashParams } from './dom.js';
 
 // Truth tables longer than this are not drawn; the worked steps explain the row instead.
 const MAX_TABLE_ROWS = 64;
@@ -145,6 +145,18 @@ export function initCombinational() {
 
   select(circuit.id);
   newQuestion();
+
+  // A link like #combinational?c=binary-gray opens that circuit.
+  function fromAddress() {
+    const { page, params } = hashParams();
+    const wanted = page === 'combinational' && CIRCUITS.find((c) => c.id === params.c);
+    if (!wanted || wanted === circuit) return;
+    circuit = wanted;
+    select(circuit.id);
+    newQuestion();
+  }
+  window.addEventListener('hashchange', fromAddress);
+  fromAddress();
 }
 
 /**

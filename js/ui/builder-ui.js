@@ -19,7 +19,7 @@ import {
   describeOutputs, circuitTruthTable, checkChallenge, inputPinCount, hasOutput, restoreCircuit, CHALLENGES,
 } from '../circuit.js';
 import { parse } from '../parser.js';
-import { el, bit, replaceChildren } from './dom.js';
+import { el, bit, replaceChildren, hashParams } from './dom.js';
 import { svgEl, gateShapes, gateSymbol, GATE_PINS } from './symbols.js';
 
 const STORAGE_KEY = 'logic-trainer-circuit';
@@ -924,6 +924,16 @@ export function initBuilder() {
     /* storage may be disabled */
   }
   showChallenge(false);
+
+  // A link like #builder?task=full-adder opens that task (and sets the board up if that loses nothing).
+  function fromAddress() {
+    const { page, params } = hashParams();
+    if (page !== 'builder' || !CHALLENGES.some((c) => c.id === params.task) || select.value === params.task) return;
+    select.value = params.task;
+    showChallenge(true);
+  }
+  window.addEventListener('hashchange', fromAddress);
+  fromAddress();
   setView(0, 0, 900);
   render();
 }

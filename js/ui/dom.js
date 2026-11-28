@@ -105,3 +105,18 @@ export function picker(container, options, onPick) {
   }
   return select;
 }
+
+/**
+ * The page and options in the address, e.g. "#table?f=m(1,2)" gives
+ * { page: 'table', params: { f: 'm(1,2)' } }. Used for links between pages.
+ */
+export function hashParams(hash = location.hash) {
+  const [page, query = ''] = hash.replace(/^#/, '').split('?');
+  return { page: page || 'home', params: Object.fromEntries(new URLSearchParams(query)) };
+}
+
+/** Build such a link: pageLink('table', { f: 'm(1,2)' }) → "#table?f=m%281%2C2%29". */
+export function pageLink(page, params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return `#${page}${query ? `?${query}` : ''}`;
+}

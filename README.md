@@ -59,6 +59,19 @@ and the **Start here** page suggests an order to study them in.
 | Flip-flop trace | Predict Q after each of 6 clock pulses for SR, JK, D and T flip-flops. After checking: what each edge did (set, reset, toggle, no change) and a timing diagram | Unit 5: flip-flops, characteristic tables |
 | Counter quiz | Predict the next 3 states of binary up/down and mod-n counters (mod-4 to mod-16), with a state diagram showing the path | Unit 5: synchronous counters, state diagrams |
 
+### Previous RTU papers
+
+| Feature | What it does |
+|---|---|
+| Paper index | Ten RTU B.Tech III-semester Digital Electronics papers (January 2012 to 2025-26), 213 questions. Each question is summarised in our own words, tagged with one of seven topics, and linked to the original scanned paper |
+| Practise links | Questions that the app can help with link straight to the right page, already set up: a K-map question opens the truth-table page with its Σm(…) + d(…) function, a code-converter question opens that circuit, and a flip-flop question opens that flip-flop |
+| By topic | Bars show how many questions each topic has had and in how many papers. Choosing a topic lists its questions from every year |
+| Minterm notation | The truth-table page accepts exam notation: `F(A,B,C,D) = Σm(0, 2, 5) + d(1, 3)` or `ΠM(4, 6)`. Don't cares show as X in the truth table and K-map, are used to make bigger groups, and are ignored when your own answer is checked |
+
+The scanned papers are hosted at
+[ersahilkagyan.com](https://www.ersahilkagyan.com/Pages/CS-IT/3DE.html); the
+app links to them rather than copying them.
+
 ### Unit 4 circuits
 
 | Group | Circuits in the quiz | Builder tasks |
@@ -159,6 +172,8 @@ js/quiz.js             random gate-quiz questions and scoring
 js/circuit.js          circuit builder logic: wiring rules, simulation, expressions, tasks
 js/combinational.js    adders, subtractors, comparators, decoders, encoders, MUX/DEMUX, code converters, parity
 js/flipflops.js        SR/JK/D/T flip-flops, counters (also built from T flip-flops)
+js/minterms.js         Σm / ΠM notation with don't cares: parsing, truth table, minimization, answer checking
+js/papers.js           previous RTU papers: question summaries, topics, practice links, topic statistics
 js/app.js              starts every section, shows one page at a time
 js/ui/                 page code only (no logic): one file per section
 tests/                 unit tests for every logic module (node --test)
