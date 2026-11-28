@@ -3,8 +3,11 @@
  * multiplexers, BCD to 7-segment). Logic lives in js/combinational.js.
  */
 
-import { CIRCUITS, SEGMENTS, circuitTable, generateCombinationalQuestion, checkOutputs } from '../combinational.js';
-import { el, bit, replaceChildren, bitToggle, toggleValue, markToggle, miniScore, picker } from './dom.js';
+import { CIRCUITS, SEGMENTS, circuitTable, circuitGroups, generateCombinationalQuestion, checkOutputs } from '../combinational.js';
+import { el, bit, replaceChildren, bitToggle, toggleValue, markToggle, miniScore } from './dom.js';
+
+// Truth tables longer than this are not drawn; the worked steps explain the row instead.
+const MAX_TABLE_ROWS = 64;
 
 export function initCombinational() {
   const $ = (id) => document.getElementById(id);
@@ -15,10 +18,40 @@ export function initCombinational() {
   let answerInputs = {}; // output name → toggle button
   let checked = false;
 
-  const select = picker($('comb-picker'), CIRCUITS.map((c) => ({ value: c.id, label: c.name })), (id) => {
-    circuit = CIRCUITS.find((c) => c.id === id);
+  /* Circuit picker: one row of buttons per group (adders, comparators, ...). */
+  const pickButtons = new Map();
+  function select(id) {
+    for (const [cid, b] of pickButtons) b.setAttribute('aria-pressed', String(cid === id));
+    dropdown.value = id;
+  }
+  // On small screens the buttons take too much room, so a drop-down list is shown instead.
+  const dropdown = el('select', { id: 'comb-select', 'aria-label': 'Choose a circuit' },
+    circuitGroups().map(({ group, circuits }) => el('optgroup', { label: group },
+      circuits.map((c) => el('option', { value: c.id }, c.name)))));
+  dropdown.addEventListener('change', () => {
+    const picked = CIRCUITS.find((c) => c.id === dropdown.value);
+    if (!picked) return;
+    circuit = picked;
+    select(circuit.id);
     newQuestion();
   });
+  replaceChildren($('comb-select-wrap'), el('label', { for: 'comb-select' }, 'Circuit'), dropdown);
+  replaceChildren($('comb-picker'), circuitGroups().map(({ group, circuits }) =>
+    el('div', { class: 'pick-group', role: 'group', 'aria-label': group },
+      el('p', { class: 'pick-group-name' }, group),
+      el('div', { class: 'pick-row' }, circuits.map((c) => {
+        const b = el('button', {
+          type: 'button', class: 'pick', 'aria-pressed': 'false',
+          onclick: () => {
+            circuit = c;
+            select(c.id);
+            newQuestion();
+            $('comb-name').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          },
+        }, c.name);
+        pickButtons.set(c.id, b);
+        return b;
+      })))));
 
   function newQuestion() {
     question = generateCombinationalQuestion(circuit);
@@ -32,10 +65,8 @@ export function initCombinational() {
       circuit.inputs.map((name) => el('div', { class: 'bd-pin' },
         el('span', { class: 'bd-name' }, name), bit(question.inputs[name]))));
 
-    if (circuit.id === 'bcd-7seg') {
-      const digit = circuit.inputs.reduce((n, name) => n * 2 + question.inputs[name], 0);
-      inputsCol.append(el('p', { class: 'bd-note' }, `Binary ${circuit.inputs.map((n) => question.inputs[n]).join('')} = digit ${digit}`));
-    }
+    if (circuit.note) inputsCol.append(el('p', { class: 'bd-note' }, circuit.note(question.inputs)));
+    if (circuit.inputs.length > 5) inputsCol.classList.add('is-wide');
 
     // Outputs (the student's answer) on the right.
     let outputsCol;
@@ -83,12 +114,18 @@ export function initCombinational() {
       el('div', { class: 'working' },
         el('h3', {}, 'How it works'),
         el('ul', { class: 'equations' }, circuit.equations.map((eq) => el('li', { class: 'mono' }, eq))),
+        circuit.explain ? el('div', { class: 'worked' },
+          el('h3', {}, 'For these inputs'),
+          el('ol', {}, circuit.explain(question.inputs, question.expected).map((line) => el('li', {}, line)))) : null,
         truthTable()));
   }
 
   /** The circuit's truth table with the asked row highlighted. */
   function truthTable() {
     const rows = circuitTable(circuit);
+    if (rows.length > MAX_TABLE_ROWS) {
+      return el('p', { class: 'subtle' }, `The full truth table has ${rows.length} rows, too many to list. The steps above work out your row.`);
+    }
     const key = (inputs) => circuit.inputs.map((n) => inputs[n]).join('');
     const current = key(question.inputs);
     const table = el('table', { class: 'truth-table compact' },

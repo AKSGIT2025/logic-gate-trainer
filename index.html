@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14233c">
   <title>Logic Gate Trainer</title>
   <meta name="description" content="Practise digital electronics: logic gates, truth tables, K-maps, circuit building, combinational circuits, flip-flops and counters.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 6h10a10 10 0 0 1 0 20H6z' fill='%23F2A900' stroke='%2314233C' stroke-width='2.5'/%3E%3C/svg%3E">
@@ -35,12 +36,12 @@
         <a href="#gates" data-page="gates">Gate reference</a>
         <a href="#quiz" data-page="quiz">Gate quiz</a>
 
-        <p class="nav-group">Unit 2: Boolean algebra</p>
+        <p class="nav-group">Units 2 and 4: Boolean algebra and circuits</p>
         <a href="#table" data-page="table">Truth tables and K-maps</a>
         <a href="#builder" data-page="builder">Circuit builder</a>
 
         <p class="nav-group">Unit 4: Combinational circuits</p>
-        <a href="#combinational" data-page="combinational">Adders, decoders, MUX</a>
+        <a href="#combinational" data-page="combinational">Combinational quiz</a>
 
         <p class="nav-group">Unit 5: Sequential circuits</p>
         <a href="#flipflops" data-page="flipflops">Flip-flops</a>
@@ -61,11 +62,11 @@
 
         <h2 class="section-title">Suggested study path</h2>
         <ol class="study-path">
-          <li><a href="#gates"><strong>Learn the six gates</strong><span>Symbols, expressions and truth tables of AND, OR, NOT, NAND, NOR and XOR.</span><em>Unit 1</em></a></li>
+          <li><a href="#gates"><strong>Learn the gates</strong><span>Symbols, expressions and truth tables of AND, OR, NOT, NAND, NOR, XOR and XNOR.</span><em>Unit 1</em></a></li>
           <li><a href="#quiz"><strong>Predict gate outputs</strong><span>Work out the output of small circuits, including De Morgan forms.</span><em>Unit 1</em></a></li>
           <li><a href="#table"><strong>Truth tables and K-maps</strong><span>Type an expression to get its truth table, K-map and simplest form.</span><em>Unit 2</em></a></li>
-          <li><a href="#builder"><strong>Build circuits</strong><span>Wire gates together and watch the signals, or take on a challenge.</span><em>Unit 2</em></a></li>
-          <li><a href="#combinational"><strong>Combinational circuits</strong><span>Adders, subtractors, decoders, multiplexers and the 7-segment decoder.</span><em>Unit 4</em></a></li>
+          <li><a href="#builder"><strong>Build circuits</strong><span>Wire gates together and watch the signals. Tasks include universal gates, adders, subtractors, decoders, a demultiplexer and code converters.</span><em>Units 2 and 4</em></a></li>
+          <li><a href="#combinational"><strong>Combinational circuits</strong><span>Adders, subtractors, comparators, decoders, encoders, multiplexers, code converters and parity circuits.</span><em>Unit 4</em></a></li>
           <li><a href="#flipflops"><strong>Flip-flops</strong><span>Follow Q through a clock sequence for SR, JK, D and T flip-flops.</span><em>Unit 5</em></a></li>
           <li><a href="#counters"><strong>Counters</strong><span>Predict the next states of up, down and mod-n counters.</span><em>Unit 5</em></a></li>
         </ol>
@@ -75,7 +76,7 @@
       <section class="page" id="page-gates" aria-labelledby="gates-title" hidden>
         <header class="page-head">
           <h1 id="gates-title">Gate reference</h1>
-          <p class="page-intro">The six basic gates. Each truth table is produced by the same gate functions the exercises use.</p>
+          <p class="page-intro">The basic gates. Each truth table is produced by the same gate functions the exercises use.</p>
           <p class="key-idea"><strong>Key idea:</strong> NAND and NOR are universal gates. Any circuit can be built from either one alone.</p>
         </header>
         <div class="gate-grid" id="gate-grid"></div>
@@ -192,26 +193,39 @@
           <p id="challenge-text" class="challenge-text"></p>
           <details id="challenge-hint" class="hint"><summary>Show a hint</summary><p></p></details>
           <div class="challenge-actions">
+            <button class="btn-quiet" id="challenge-setup">Set up the board</button>
             <button class="btn-primary" id="challenge-check">Check my circuit</button>
           </div>
           <div id="challenge-result" aria-live="polite"></div>
         </div>
 
         <div class="card builder">
-          <div class="toolbar" role="toolbar" aria-label="Add parts">
-            <span class="toolbar-label">Add</span>
-            <div class="toolbar-parts" id="builder-palette"></div>
-            <span class="toolbar-spacer"></span>
-            <button class="btn-quiet" id="builder-delete" disabled>Delete selected</button>
-            <button class="btn-quiet" id="builder-clear">Clear board</button>
+          <div class="toolbar">
+            <div class="toolbar-parts" id="builder-palette" role="toolbar" aria-label="Add parts"></div>
+            <div class="toolbar-actions" role="toolbar" aria-label="Edit">
+              <button class="btn-quiet btn-small" id="builder-undo" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+              <button class="btn-quiet btn-small" id="builder-redo" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+              <button class="btn-quiet btn-small" id="builder-delete" disabled title="Delete the selected part or wire (Delete key)">Delete</button>
+              <button class="btn-quiet btn-small" id="builder-clear">Clear</button>
+            </div>
           </div>
-          <p class="builder-help">
-            <strong>Wire:</strong> drag from the dot on the right of a part to a dot on the left of another.
-            <strong>Switch:</strong> click it to flip 0/1.
-            <strong>Remove:</strong> click a part or wire, then press Delete.
-          </p>
-          <div class="board-scroll">
+          <details class="builder-help">
+            <summary>How to use the board</summary>
+            <ul>
+              <li><strong>Wire:</strong> drag from a dot on the right of a part (an output) to a dot on the left of another part (an input). Or tap one dot, then tap the other part.</li>
+              <li><strong>Move a wire:</strong> drag its end off an input dot. Drop it on empty board to remove it.</li>
+              <li><strong>Switch:</strong> tap it to flip between 0 and 1.</li>
+              <li><strong>Remove:</strong> tap a part or wire, then press Delete.</li>
+              <li><strong>Move around:</strong> drag the empty board to pan. Zoom with the + and − buttons, a two-finger pinch, or Ctrl + scroll.</li>
+            </ul>
+          </details>
+          <div class="board-wrap">
             <svg id="board" class="board" viewBox="0 0 900 520" tabindex="0" role="application" aria-label="Circuit board"></svg>
+            <div class="zoom-controls" role="group" aria-label="Zoom">
+              <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+              <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+              <button type="button" id="zoom-fit" title="Show the whole circuit" aria-label="Show the whole circuit">Fit</button>
+            </div>
           </div>
           <p class="builder-status" id="builder-status" aria-live="polite"></p>
         </div>
@@ -231,7 +245,8 @@
           <p class="key-idea"><strong>Key idea:</strong> a combinational circuit has no memory. Its outputs depend only on the inputs right now.</p>
         </header>
 
-        <div class="picker" id="comb-picker" role="group" aria-label="Choose a circuit"></div>
+        <div class="comb-picker" id="comb-picker" role="group" aria-label="Choose a circuit"></div>
+        <div class="card comb-select-wrap" id="comb-select-wrap"></div>
 
         <div class="card comb-card">
           <h2 id="comb-name"></h2>

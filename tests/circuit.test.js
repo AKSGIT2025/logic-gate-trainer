@@ -134,3 +134,70 @@ test('every builder task has a valid target expression', async () => {
     for (const text of Object.values(ch.targets ?? {})) assert.doesNotThrow(() => parse(text), ch.id);
   }
 });
+
+test('every builder task: its switches cover the variables in its targets', async () => {
+  const { CHALLENGES } = await import('../js/circuit.js');
+  const { variables } = await import('../js/parser.js');
+  for (const ch of CHALLENGES) {
+    if (!ch.targets) continue;
+    for (const text of Object.values(ch.targets)) {
+      for (const name of variables(parse(text))) assert.ok(ch.inputs.includes(name), `${ch.id}: ${name}`);
+    }
+    // The board for the task can actually be set up.
+    const c = createCircuit();
+    for (const label of ch.inputs) addPart(c, 'INPUT', 0, 0, label);
+    for (const label of Object.keys(ch.targets)) addPart(c, 'OUTPUT', 0, 0, label);
+  }
+});
+
+test('custom labels: one letter for switches, short names for lamps, no duplicates', () => {
+  const c = createCircuit();
+  assert.equal(addPart(c, 'INPUT', 0, 0, 'S').label, 'S');
+  assert.equal(addPart(c, 'OUTPUT', 0, 0, 'Cout').label, 'Cout');
+  assert.throws(() => addPart(c, 'INPUT', 0, 0, 'S'), /already/);
+  assert.throws(() => addPart(c, 'INPUT', 0, 0, 'S1'), /one capital letter/);
+  assert.equal(addPart(c, 'INPUT').label, 'A'); // automatic letters still work
+});
+
+test('at most 8 switches', () => {
+  const c = createCircuit();
+  for (let i = 0; i < 8; i++) addPart(c, 'INPUT');
+  assert.throws(() => addPart(c, 'INPUT'), /limit/);
+});
+
+test('XNOR parts work in the builder', () => {
+  const c = createCircuit();
+  const a = addPart(c, 'INPUT');
+  const b = addPart(c, 'INPUT');
+  const g = addPart(c, 'XNOR');
+  const y = addPart(c, 'OUTPUT');
+  connect(c, a.id, g.id, 0); connect(c, b.id, g.id, 1); connect(c, g.id, y.id, 0);
+  assert.equal(describeOutputs(c)[0].expression, "(A ⊕ B)'");
+  assert.deepEqual(circuitTruthTable(c).rows.map((r) => r.outputs.Y), [1, 0, 0, 1]);
+});
+
+test('restoreCircuit keeps a good save and drops broken parts and wires', async () => {
+  const { restoreCircuit } = await import('../js/circuit.js');
+  const { c } = andCircuit();
+  const copy = restoreCircuit(JSON.parse(JSON.stringify(c)));
+  assert.equal(describeOutputs(copy)[0].expression, 'A·B');
+  assert.ok(copy.nextId > Math.max(...copy.parts.map((p) => p.id)));
+
+  const broken = {
+    parts: [
+      { id: 1, type: 'INPUT', label: 'A', x: 10, y: 10, value: 1 },
+      { id: 1, type: 'INPUT', label: 'B' }, // duplicate id
+      { id: 2, type: 'LASER', x: 0, y: 0 }, // unknown part
+      { id: 3, type: 'NOT', x: 'oops', y: null },
+      { id: 4, type: 'OUTPUT', label: 'Y' },
+    ],
+    wires: [{ from: 1, to: 3, pin: 0 }, { from: 3, to: 4, pin: 0 }, { from: 4, to: 3, pin: 0 }, { from: 9, to: 3, pin: 0 }],
+  };
+  const r = restoreCircuit(broken);
+  assert.deepEqual(r.parts.map((p) => p.id), [1, 3, 4]);
+  assert.equal(r.parts[1].x, 0);
+  assert.equal(r.wires.length, 2);
+  assert.equal(describeOutputs(r)[0].expression, "A'");
+  assert.equal(restoreCircuit(null), null);
+  assert.equal(restoreCircuit({ parts: 'x' }), null);
+});

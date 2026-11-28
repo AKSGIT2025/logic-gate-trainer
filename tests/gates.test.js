@@ -1,7 +1,7 @@
 // Each gate must match its textbook truth table exactly.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AND, OR, NOT, NAND, NOR, XOR, applyGate, gateTruthTable } from '../js/gates.js';
+import { AND, OR, NOT, NAND, NOR, XOR, XNOR, applyGate, gateTruthTable } from '../js/gates.js';
 
 // Expected outputs for inputs 00, 01, 10, 11.
 const TABLES = {
@@ -10,8 +10,9 @@ const TABLES = {
   NAND: [1, 1, 1, 0],
   NOR: [1, 0, 0, 0],
   XOR: [0, 1, 1, 0],
+  XNOR: [1, 0, 0, 1],
 };
-const FUNCTIONS = { AND, OR, NAND, NOR, XOR };
+const FUNCTIONS = { AND, OR, NAND, NOR, XOR, XNOR };
 
 for (const [name, expected] of Object.entries(TABLES)) {
   test(`${name} matches its truth table`, () => {
@@ -39,6 +40,6 @@ test('gateTruthTable lists every row in binary order', () => {
 });
 
 test('applyGate rejects unknown gates and wrong input counts', () => {
-  assert.throws(() => applyGate('XNOR', [0, 1]), /Unknown gate/);
+  assert.throws(() => applyGate('BUFFER', [0, 1]), /Unknown gate/);
   assert.throws(() => applyGate('AND', [1]), /needs 2/);
 });

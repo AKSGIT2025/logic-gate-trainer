@@ -42,22 +42,55 @@ and the **Start here** page suggests an order to study them in.
 
 | Feature | What it does | Syllabus |
 |---|---|---|
-| Gate library | AND, OR, NOT, NAND, NOR, XOR as pure functions, with symbols and truth tables on the **Gate reference** page | Unit 1: logic gates, universal gates |
+| Gate library | AND, OR, NOT, NAND, NOR, XOR, XNOR as pure functions, with symbols and truth tables on the **Gate reference** page | Unit 1: logic gates, universal gates |
 | Gate quiz | Random circuits of 2–3 gates with random 0/1 inputs; about one in three practises a De Morgan form | Units 1–2: gates, Boolean algebra, De Morgan's laws |
 | Scoring | Correct, incorrect, total, accuracy and streak; kept in the browser between visits | — |
 | Wire trace | After a wrong answer, shows each gate's inputs and output in signal order, ending at the final output | Unit 1: multi-level gate circuits |
 | Truth-table verifier | Type any expression (up to 8 variables) to get its truth table and minterms; mistakes are reported with the exact column | Unit 2: truth tables, canonical SOP, minterms |
 | Minimization | Karnaugh map (2–4 variables) with the chosen groups, plus the Quine-McCluskey prime implicants, essential prime implicants and minimal SOP | Unit 2: K-map and Quine-McCluskey minimization |
 | Simplification check | Accepts your simplified form only if it is logically equivalent; otherwise shows an input where the two differ | Unit 2: Boolean simplification |
-| Circuit builder | Drag gates, switches and lamps onto a board and wire them up. Wires light up when they carry a 1, and the Boolean expression and truth table of the circuit update live. Tasks such as "XOR from NAND gates only", "half adder" and "majority vote" are checked automatically | Units 1–2: universal gates, realising expressions as circuits |
+| Circuit builder | Drag gates, switches and lamps onto a board and wire them up. Wires light up when they carry a 1, and the Boolean expression and truth table of the circuit update live. 21 tasks are checked automatically (see below) | Units 1–2: universal gates, realising expressions as circuits; Unit 4: building combinational circuits |
 
 ### Phase 2
 
 | Feature | What it does | Syllabus |
 |---|---|---|
-| Combinational quiz | Half/full adder, half/full subtractor, 2-to-4 and 3-to-8 decoders, 2-to-1 and 4-to-1 multiplexers, BCD-to-7-segment (click the segments that light up). After checking: the equations and the truth table with your row highlighted | Unit 4: combinational circuits |
+| Combinational quiz | 22 circuits in six groups (listed below). After checking: the equations, worked steps for your inputs, and the truth table with your row highlighted | Unit 4: combinational circuits |
 | Flip-flop trace | Predict Q after each of 6 clock pulses for SR, JK, D and T flip-flops. After checking: what each edge did (set, reset, toggle, no change) and a timing diagram | Unit 5: flip-flops, characteristic tables |
 | Counter quiz | Predict the next 3 states of binary up/down and mod-n counters (mod-4 to mod-16), with a state diagram showing the path | Unit 5: synchronous counters, state diagrams |
+
+### Unit 4 circuits
+
+| Group | Circuits in the quiz | Builder tasks |
+|---|---|---|
+| Adders and subtractors | Half and full adder, half and full subtractor, 4-bit parallel (ripple-carry) adder, BCD adder | Half adder, full adder, half subtractor, full subtractor |
+| Comparators | 1-bit and 2-bit magnitude comparators | 1-bit comparator |
+| Decoders and encoders | 2-to-4 and 3-to-8 decoders, 4-to-2 and 8-to-3 encoders, 4-to-2 priority encoder | 2-to-4 decoder |
+| Multiplexers and demultiplexers | 2-to-1 and 4-to-1 multiplexers, 1-to-4 demultiplexer | 2-to-1 multiplexer, 1-to-4 demultiplexer |
+| Code converters | Binary to Gray, Gray to binary, BCD to Excess-3, BCD to 7-segment | 3-bit binary to Gray, 3-bit Gray to binary |
+| Parity | Even parity generator and checker | Even parity generator and checker |
+
+The builder also has universal-gate tasks for Units 1–2: NOT, AND, OR and XOR
+from NAND gates only; NOT, OR and AND from NOR gates only; De Morgan's law;
+and majority vote.
+
+### Using the circuit builder
+
+- **Set up the board** places the switches and lamps a task needs, with the
+  right labels.
+- **Wires:** drag from an output dot (right side of a part) to an input dot
+  (left side), or tap one dot and then tap the other part. Dropping a wire
+  anywhere on a gate connects it to that gate's free input.
+- **Move a wire:** drag its end off an input dot. Drop it on empty board to
+  remove it.
+- **Switches:** tap to flip between 0 and 1.
+- **Undo and redo:** the buttons, or Ctrl+Z and Ctrl+Y. **Delete** removes
+  the selected part or wire.
+- **Pan and zoom:** drag the empty board to pan. Zoom with the + / − / Fit
+  buttons, a two-finger pinch, or Ctrl + scroll.
+
+The whole app works on phones as well as desktops: the menu folds into a
+**Topics** button, and wide tables scroll sideways.
 
 ## Writing expressions
 
@@ -101,7 +134,10 @@ All the logic is built on one idea: an expression is a **tree of gates**.
   4. Cover the remaining minterms with the fewest extra terms.
 - **Circuit builder:** each lamp's expression is found by following the wires
   back to the switches, building the same kind of tree. Tasks are checked
-  by comparing truth tables.
+  by comparing truth tables. On screen, every press lands on one transparent
+  layer, and the app works out the nearest pin, part or wire from the
+  geometry. That way a touch is never lost when the board redraws, and wires
+  snap to the nearest suitable pin.
 - **Flip-flops:** each type is its characteristic equation, for example
   JK: Q⁺ = J·Q' + K'·Q. One call is one clock edge.
 - **Counters:** next state = present state ± 1, wrapping at n. The tests
@@ -116,12 +152,12 @@ All the logic is built on one idea: an expression is a **tree of gates**.
 ```
 index.html             page layout: sidebar and one section per topic
 css/style.css          styles
-js/gates.js            the six gates (pure functions)
+js/gates.js            the seven gates (pure functions)
 js/parser.js           text → gate tree; evaluate; wire trace; tree → text
 js/minimize.js         truth tables, equivalence, Quine-McCluskey, K-map layout
 js/quiz.js             random gate-quiz questions and scoring
 js/circuit.js          circuit builder logic: wiring rules, simulation, expressions, tasks
-js/combinational.js    adders, subtractors, decoders, multiplexers, 7-segment decoder
+js/combinational.js    adders, subtractors, comparators, decoders, encoders, MUX/DEMUX, code converters, parity
 js/flipflops.js        SR/JK/D/T flip-flops, counters (also built from T flip-flops)
 js/app.js              starts every section, shows one page at a time
 js/ui/                 page code only (no logic): one file per section

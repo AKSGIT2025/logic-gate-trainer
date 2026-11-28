@@ -10,17 +10,20 @@
  * This file only does logic (no drawing), so it can be unit-tested.
  *
  * Syllabus: RTU Digital Electronics, Units 1–2 (gates, realising Boolean
- * expressions as circuits, universal gates).
+ * expressions as circuits, universal gates) and Unit 4 (building adders,
+ * subtractors, decoders, multiplexers, comparators and code converters).
  */
 
 import { GATES, GATE_INPUTS } from './gates.js';
 import { gate as gateNode, toString } from './parser.js';
 import { equivalent } from './minimize.js';
 
-export const PART_TYPES = ['INPUT', 'OUTPUT', 'AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR'];
+export const PART_TYPES = ['INPUT', 'OUTPUT', 'AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR', 'XNOR'];
 
+/** At most 8 switches, so a truth table has at most 256 rows. */
+export const MAX_INPUTS = 8;
 const INPUT_LABELS = 'ABCDEFGH'.split('');
-const OUTPUT_LABELS = ['Y', 'Z', 'W', 'V', 'U'];
+const OUTPUT_LABELS = ['Y', 'Z', 'W', 'V', 'U', 'T', 'R', 'Q'];
 
 /** How many input pins a part has. */
 export function inputPinCount(type) {
@@ -36,17 +39,56 @@ export function createCircuit() {
   return { parts: [], wires: [], nextId: 1 };
 }
 
-/** Add a part and return it. Switches and lamps get the next free letter. */
-export function addPart(circuit, type, x = 0, y = 0) {
+/**
+ * Add a part and return it. Switches and lamps get the next free letter,
+ * or the given `label` (a switch label is one letter, because it is the
+ * variable name in the expression; a lamp label can be a short name like "Cout").
+ */
+export function addPart(circuit, type, x = 0, y = 0, label = null) {
   if (!PART_TYPES.includes(type)) throw new Error(`Unknown part: ${type}`);
+  const isLabelled = type === 'INPUT' || type === 'OUTPUT';
+  if (type === 'INPUT' && circuit.parts.filter((p) => p.type === 'INPUT').length >= MAX_INPUTS) {
+    throw new Error(`No more switches can be added (the limit is ${MAX_INPUTS})`);
+  }
+  if (isLabelled && label !== null) {
+    if (type === 'INPUT' && !/^[A-Z]$/.test(label)) throw new Error(`A switch label must be one capital letter, not "${label}"`);
+    if (type === 'OUTPUT' && !/^[A-Za-z][A-Za-z0-9]{0,4}$/.test(label)) throw new Error(`Bad lamp label "${label}"`);
+    if (circuit.parts.some((p) => p.type === type && p.label === label)) throw new Error(`There is already a ${type === 'INPUT' ? 'switch' : 'lamp'} called ${label}`);
+  }
   const part = { id: circuit.nextId++, type, x, y };
   if (type === 'INPUT') {
-    part.label = freeLabel(circuit, 'INPUT', INPUT_LABELS);
+    part.label = label ?? freeLabel(circuit, 'INPUT', INPUT_LABELS);
     part.value = 0;
   }
-  if (type === 'OUTPUT') part.label = freeLabel(circuit, 'OUTPUT', OUTPUT_LABELS);
+  if (type === 'OUTPUT') part.label = label ?? freeLabel(circuit, 'OUTPUT', OUTPUT_LABELS);
   circuit.parts.push(part);
   return part;
+}
+
+/**
+ * Rebuild a circuit from saved data (e.g. from the browser's storage),
+ * dropping anything broken: unknown parts, duplicate labels, and wires
+ * that break the wiring rules. Returns null if the data is not a circuit.
+ */
+export function restoreCircuit(data) {
+  if (!data || !Array.isArray(data.parts) || !Array.isArray(data.wires)) return null;
+  const circuit = createCircuit();
+  const num = (v) => (Number.isFinite(v) ? Math.round(v) : 0);
+  for (const p of data.parts) {
+    if (!p || !PART_TYPES.includes(p.type) || !Number.isInteger(p.id) || p.id < 1 || findPart(circuit, p.id)) continue;
+    const labelled = p.type === 'INPUT' || p.type === 'OUTPUT';
+    if (labelled && (typeof p.label !== 'string' || circuit.parts.some((q) => q.type === p.type && q.label === p.label))) continue;
+    if (p.type === 'INPUT' && (!/^[A-Z]$/.test(p.label) || circuit.parts.filter((q) => q.type === 'INPUT').length >= MAX_INPUTS)) continue;
+    const part = { id: p.id, type: p.type, x: num(p.x), y: num(p.y) };
+    if (labelled) part.label = p.label.slice(0, 5);
+    if (p.type === 'INPUT') part.value = p.value ? 1 : 0;
+    circuit.parts.push(part);
+  }
+  circuit.nextId = Math.max(0, ...circuit.parts.map((p) => p.id)) + 1;
+  for (const w of data.wires) {
+    if (w && Number.isInteger(w.from) && Number.isInteger(w.to) && Number.isInteger(w.pin)) connect(circuit, w.from, w.to, w.pin);
+  }
+  return circuit;
 }
 
 function freeLabel(circuit, type, labels) {
@@ -222,7 +264,7 @@ export function checkChallenge(circuit, challenge) {
   for (const [label, target] of Object.entries(challenge.targets)) {
     const lamp = outputs.find((o) => o.label === label);
     if (!lamp) {
-      messages.push(`Add a lamp labelled ${label}.`);
+      messages.push(`Add a lamp labelled ${label}. "Set up the board" adds every switch and lamp this task needs.`);
       continue;
     }
     if (!lamp.tree) {
@@ -244,60 +286,145 @@ export function checkChallenge(circuit, challenge) {
 /* ------------------------------------------------------------------ */
 
 /**
- * Tasks for the circuit builder. `targets` maps a lamp label to the
- * expression it must show; `allowedGates` limits the gates (null = any).
+ * Tasks for the circuit builder.
+ *   inputs       the switches the task uses (one letter each), top to bottom
+ *   targets      lamp label → the expression it must show (lamps in order)
+ *   allowedGates limits the gates (null = any)
+ * "Set up the board" places exactly these switches and lamps.
  */
 export const CHALLENGES = [
   {
-    id: 'free', title: 'Free build',
+    id: 'free', group: 'Practice', title: 'Free build',
     task: 'Build anything you like. The expression and truth table below update as you go.',
   },
+
+  /* ---------- Units 1–2: universal gates and Boolean algebra ---------- */
   {
-    id: 'not-from-nand', title: 'NOT from a NAND gate',
+    id: 'not-from-nand', group: 'Units 1–2: universal gates', title: 'NOT from a NAND gate',
     task: 'Using only NAND gates, make lamp Y show NOT A.',
-    targets: { Y: "A'" }, allowedGates: ['NAND'],
+    inputs: ['A'], targets: { Y: "A'" }, allowedGates: ['NAND'],
     hint: "Connect switch A to BOTH inputs of one NAND gate: (A·A)' = A'.",
   },
   {
-    id: 'and-from-nand', title: 'AND from NAND gates',
+    id: 'and-from-nand', group: 'Units 1–2: universal gates', title: 'AND from NAND gates',
     task: 'Using only NAND gates, make lamp Y show A·B.',
-    targets: { Y: 'A·B' }, allowedGates: ['NAND'],
+    inputs: ['A', 'B'], targets: { Y: 'A·B' }, allowedGates: ['NAND'],
     hint: 'A NAND gate gives (A·B)\'. Invert it with a second NAND used as a NOT.',
   },
   {
-    id: 'or-from-nand', title: 'OR from NAND gates',
+    id: 'or-from-nand', group: 'Units 1–2: universal gates', title: 'OR from NAND gates',
     task: 'Using only NAND gates, make lamp Y show A + B.',
-    targets: { Y: 'A + B' }, allowedGates: ['NAND'],
+    inputs: ['A', 'B'], targets: { Y: 'A + B' }, allowedGates: ['NAND'],
     hint: "De Morgan: A + B = (A'·B')'. Invert A and B first, then feed both into a NAND.",
   },
   {
-    id: 'xor-from-nand', title: 'XOR from NAND gates',
+    id: 'xor-from-nand', group: 'Units 1–2: universal gates', title: 'XOR from NAND gates',
     task: 'Using only NAND gates, make lamp Y show A ⊕ B.',
-    targets: { Y: 'A ^ B' }, allowedGates: ['NAND'],
+    inputs: ['A', 'B'], targets: { Y: 'A ^ B' }, allowedGates: ['NAND'],
     hint: 'It needs four NAND gates. Gate 1 takes A and B; gates 2 and 3 each take gate 1 and one input; gate 4 joins gates 2 and 3.',
   },
   {
-    id: 'de-morgan', title: "De Morgan's law",
+    id: 'not-from-nor', group: 'Units 1–2: universal gates', title: 'NOT from a NOR gate',
+    task: 'Using only NOR gates, make lamp Y show NOT A.',
+    inputs: ['A'], targets: { Y: "A'" }, allowedGates: ['NOR'],
+    hint: "Connect switch A to both inputs of one NOR gate: (A + A)' = A'.",
+  },
+  {
+    id: 'or-from-nor', group: 'Units 1–2: universal gates', title: 'OR from NOR gates',
+    task: 'Using only NOR gates, make lamp Y show A + B.',
+    inputs: ['A', 'B'], targets: { Y: 'A + B' }, allowedGates: ['NOR'],
+    hint: "A NOR gate gives (A + B)'. Invert it with a second NOR used as a NOT.",
+  },
+  {
+    id: 'and-from-nor', group: 'Units 1–2: universal gates', title: 'AND from NOR gates',
+    task: 'Using only NOR gates, make lamp Y show A·B.',
+    inputs: ['A', 'B'], targets: { Y: 'A·B' }, allowedGates: ['NOR'],
+    hint: "De Morgan: A·B = (A' + B')'. Invert A and B with two NORs, then feed both into a third NOR.",
+  },
+  {
+    id: 'de-morgan', group: 'Units 1–2: universal gates', title: "De Morgan's law",
     task: "Using only AND and NOT gates, make lamp Y show (A + B)'.",
-    targets: { Y: "(A + B)'" }, allowedGates: ['AND', 'NOT'],
+    inputs: ['A', 'B'], targets: { Y: "(A + B)'" }, allowedGates: ['AND', 'NOT'],
     hint: "(A + B)' = A'·B'. Invert each input, then AND them.",
   },
   {
-    id: 'half-adder', title: 'Half adder',
-    task: 'Make lamp Y the SUM and lamp Z the CARRY of adding A and B.',
-    targets: { Y: 'A ^ B', Z: 'A·B' }, allowedGates: null,
-    hint: 'Sum = A ⊕ B (one XOR gate). Carry = A·B (one AND gate).',
-  },
-  {
-    id: 'mux', title: '2-to-1 multiplexer',
-    task: 'Switch A chooses the data: when A = 0, Y copies B; when A = 1, Y copies C.',
-    targets: { Y: "A'B + AC" }, allowedGates: null,
-    hint: "Y = A'·B + A·C: one NOT, two AND gates and one OR gate.",
-  },
-  {
-    id: 'majority', title: 'Majority vote',
+    id: 'majority', group: 'Units 1–2: universal gates', title: 'Majority vote',
     task: 'Lamp Y lights when at least two of the switches A, B, C are 1.',
-    targets: { Y: 'AB + BC + AC' }, allowedGates: null,
-    hint: 'Y = A·B + B·C + A·C: three AND gates feeding OR gates.',
+    inputs: ['A', 'B', 'C'], targets: { Y: 'AB + BC + AC' }, allowedGates: null,
+    hint: 'Y = A·B + B·C + A·C: three AND gates feeding two OR gates.',
+  },
+
+  /* ---------- Unit 4: combinational circuits ---------- */
+  {
+    id: 'half-adder', group: 'Unit 4: combinational circuits', title: 'Half adder',
+    task: 'Add the bits A and B: lamp S is the sum, lamp C is the carry.',
+    inputs: ['A', 'B'], targets: { S: 'A ^ B', C: 'A·B' }, allowedGates: null,
+    hint: 'S = A ⊕ B (one XOR gate). C = A·B (one AND gate).',
+  },
+  {
+    id: 'full-adder', group: 'Unit 4: combinational circuits', title: 'Full adder',
+    task: 'Add A, B and a carry-in C: lamp S is the sum, lamp Cout is the carry out.',
+    inputs: ['A', 'B', 'C'], targets: { S: 'A ^ B ^ C', Cout: 'AB + C(A ^ B)' }, allowedGates: null,
+    hint: 'Use two half adders. XOR 1 gives A ⊕ B; XOR 2 adds C to get S. Cout = A·B + C·(A ⊕ B): two AND gates and an OR gate.',
+  },
+  {
+    id: 'half-subtractor', group: 'Unit 4: combinational circuits', title: 'Half subtractor',
+    task: 'Work out A − B: lamp D is the difference, lamp Bo is the borrow.',
+    inputs: ['A', 'B'], targets: { D: 'A ^ B', Bo: "A'B" }, allowedGates: null,
+    hint: "D = A ⊕ B. Bo = A'·B: invert A with a NOT gate, then AND it with B.",
+  },
+  {
+    id: 'full-subtractor', group: 'Unit 4: combinational circuits', title: 'Full subtractor',
+    task: 'Work out A − B − C (C is the borrow in): lamp D is the difference, lamp Bout is the borrow out.',
+    inputs: ['A', 'B', 'C'], targets: { D: 'A ^ B ^ C', Bout: "A'B + C(A ^ B)'" }, allowedGates: null,
+    hint: "D = A ⊕ B ⊕ C. Bout = A'·B + C·(A ⊕ B)': the XNOR gate gives (A ⊕ B)' in one step.",
+  },
+  {
+    id: 'mux', group: 'Unit 4: combinational circuits', title: '2-to-1 multiplexer',
+    task: 'Switch S chooses the data: when S = 0, lamp Y copies A; when S = 1, Y copies B.',
+    inputs: ['S', 'A', 'B'], targets: { Y: "S'A + SB" }, allowedGates: null,
+    hint: "Y = S'·A + S·B: one NOT, two AND gates and one OR gate.",
+  },
+  {
+    id: 'demux', group: 'Unit 4: combinational circuits', title: '1-to-4 demultiplexer',
+    task: 'Send the data bit D to the lamp chosen by A B (a 2-bit number): AB = 00 → Y0, 01 → Y1, 10 → Y2, 11 → Y3. The other lamps stay 0.',
+    inputs: ['D', 'A', 'B'], targets: { Y0: "A'B'D", Y1: "A'BD", Y2: "AB'D", Y3: 'ABD' }, allowedGates: null,
+    hint: "Build the 2-to-4 decoder first (two NOTs and four ANDs), then AND each decoder output with D.",
+  },
+  {
+    id: 'decoder', group: 'Unit 4: combinational circuits', title: '2-to-4 decoder',
+    task: 'Exactly one lamp lights: the one numbered by A B. AB = 00 → Y0, 01 → Y1, 10 → Y2, 11 → Y3.',
+    inputs: ['A', 'B'], targets: { Y0: "A'B'", Y1: "A'B", Y2: "AB'", Y3: 'AB' }, allowedGates: null,
+    hint: "Two NOT gates give A' and B'. Then four AND gates: Y0 = A'·B', Y1 = A'·B, Y2 = A·B', Y3 = A·B.",
+  },
+  {
+    id: 'comparator', group: 'Unit 4: combinational circuits', title: '1-bit comparator',
+    task: 'Compare A and B: lamp G lights when A > B, E when A = B, L when A < B.',
+    inputs: ['A', 'B'], targets: { G: "AB'", E: "(A ^ B)'", L: "A'B" }, allowedGates: null,
+    hint: "G = A·B', L = A'·B and E = (A ⊕ B)', which is one XNOR gate.",
+  },
+  {
+    id: 'parity-gen', group: 'Unit 4: combinational circuits', title: 'Even parity generator',
+    task: 'Lamp P is the even parity bit of A, B, C: A, B, C and P together must contain an even number of 1s.',
+    inputs: ['A', 'B', 'C'], targets: { P: 'A ^ B ^ C' }, allowedGates: null,
+    hint: 'P = A ⊕ B ⊕ C: two XOR gates in a chain.',
+  },
+  {
+    id: 'parity-check', group: 'Unit 4: combinational circuits', title: 'Even parity checker',
+    task: 'A, B, C arrive with parity bit P. Lamp E lights (an error) when the four bits contain an odd number of 1s.',
+    inputs: ['A', 'B', 'C', 'P'], targets: { E: 'A ^ B ^ C ^ P' }, allowedGates: null,
+    hint: 'E = A ⊕ B ⊕ C ⊕ P: three XOR gates.',
+  },
+  {
+    id: 'binary-gray', group: 'Unit 4: combinational circuits', title: 'Binary to Gray code (3-bit)',
+    task: 'A B C is a binary number (A is the MSB). Lamps G2 G1 G0 show its Gray code.',
+    inputs: ['A', 'B', 'C'], targets: { G2: 'A', G1: 'A ^ B', G0: 'B ^ C' }, allowedGates: null,
+    hint: 'G2 = A (a plain wire), G1 = A ⊕ B, G0 = B ⊕ C.',
+  },
+  {
+    id: 'gray-binary', group: 'Unit 4: combinational circuits', title: 'Gray to binary code (3-bit)',
+    task: 'A B C is a Gray code (A is the MSB). Lamps Y2 Y1 Y0 show the binary number.',
+    inputs: ['A', 'B', 'C'], targets: { Y2: 'A', Y1: 'A ^ B', Y0: 'A ^ B ^ C' }, allowedGates: null,
+    hint: 'Y2 = A. Each next bit = the binary bit before it ⊕ the next Gray bit: Y1 = Y2 ⊕ B, Y0 = Y1 ⊕ C.',
   },
 ];

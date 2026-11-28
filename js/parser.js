@@ -247,11 +247,12 @@ export function toString(node) {
   if (g === 'NOT') {
     const child = inputs[0];
     // A variable, constant or another negation can take ' directly: A', (A·B)''
-    const simple = child.type !== 'gate' || ['NOT', 'NAND', 'NOR'].includes(child.gate);
+    const simple = child.type !== 'gate' || ['NOT', 'NAND', 'NOR', 'XNOR'].includes(child.gate);
     return simple ? `${toString(child)}'` : `(${toString(child)})'`;
   }
   if (g === 'NAND') return `(${inputs.map((c) => wrap(c, 3)).join('·')})'`;
   if (g === 'NOR') return `(${inputs.map((c) => wrap(c, 1)).join(' + ')})'`;
+  if (g === 'XNOR') return `(${inputs.map((c) => wrap(c, 2)).join(' ⊕ ')})'`;
 
   const p = PRINT_PRECEDENCE[g];
   return inputs.map((c) => wrap(c, p)).join(PRINT_SYMBOL[g]);

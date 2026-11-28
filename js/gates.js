@@ -1,5 +1,5 @@
 /**
- * gates.js — the six basic logic gates.
+ * gates.js — the basic logic gates: AND, OR, NOT, NAND, NOR, XOR and XNOR.
  *
  * Every signal in this project is a number: 0 (LOW) or 1 (HIGH).
  * Each gate is a "pure function": it only looks at its inputs and
@@ -26,11 +26,14 @@ export const NOR = (a, b) => NOT(OR(a, b));
 // XOR (exclusive OR): output is 1 when the inputs are DIFFERENT.
 export const XOR = (a, b) => a ^ b;
 
+// XNOR = NOT(XOR), the "equality" gate: output is 1 when the inputs are the SAME.
+export const XNOR = (a, b) => NOT(XOR(a, b));
+
 /** Lookup table so other modules can apply a gate by its name. */
-export const GATES = { AND, OR, NOT, NAND, NOR, XOR };
+export const GATES = { AND, OR, NOT, NAND, NOR, XOR, XNOR };
 
 /** How many inputs each gate takes. */
-export const GATE_INPUTS = { AND: 2, OR: 2, NOT: 1, NAND: 2, NOR: 2, XOR: 2 };
+export const GATE_INPUTS = { AND: 2, OR: 2, NOT: 1, NAND: 2, NOR: 2, XOR: 2, XNOR: 2 };
 
 /** The Boolean expression of each gate, as written in textbooks. */
 export const GATE_FORMULAS = {
@@ -40,6 +43,7 @@ export const GATE_FORMULAS = {
   NAND: "Y = (A·B)'",
   NOR: "Y = (A + B)'",
   XOR: 'Y = A ⊕ B',
+  XNOR: "Y = (A ⊕ B)'",
 };
 
 /**

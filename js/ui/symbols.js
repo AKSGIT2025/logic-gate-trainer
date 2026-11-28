@@ -19,6 +19,7 @@ export const SHAPES = {
   OR: { wires: `${twoInputs(24)}M70 30H100`, body: OR_BODY },
   NOR: { wires: `${twoInputs(24)}M80 30H100`, body: OR_BODY, bubble: 75 },
   XOR: { wires: `${twoInputs(24)}M70 30H100`, body: OR_BODY, extra: XOR_EXTRA },
+  XNOR: { wires: `${twoInputs(24)}M80 30H100`, body: OR_BODY, extra: XOR_EXTRA, bubble: 75 },
   NOT: { wires: 'M0 30H26M76 30H100', body: 'M26 12L26 48L66 30Z', bubble: 71 },
 };
 

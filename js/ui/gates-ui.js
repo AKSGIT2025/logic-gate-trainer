@@ -14,11 +14,12 @@ const DESCRIPTIONS = {
   NAND: 'AND followed by NOT. Output is 0 only when every input is 1. A universal gate.',
   NOR: 'OR followed by NOT. Output is 1 only when every input is 0. A universal gate.',
   XOR: 'Output is 1 when the inputs are different.',
+  XNOR: 'XOR followed by NOT. Output is 1 when the inputs are equal, which is why comparators use it.',
 };
 
 export function initGateReference() {
   const grid = document.getElementById('gate-grid');
-  for (const name of ['AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR']) {
+  for (const name of Object.keys(DESCRIPTIONS)) {
     const inputNames = GATE_INPUTS[name] === 1 ? ['A'] : ['A', 'B'];
     const table = el('table', { class: 'mini-table' },
       el('thead', {}, el('tr', {}, inputNames.map((n) => el('th', { scope: 'col' }, n)), el('th', { scope: 'col' }, 'Y'))),
