@@ -10,15 +10,19 @@ import { initBuilder } from './ui/builder-ui.js';
 import { initCombinational } from './ui/comb-ui.js';
 import { initFlipFlops } from './ui/ff-ui.js';
 import { initCounters } from './ui/counter-ui.js';
-import { initPapers } from './ui/papers-ui.js';
+import { initPyq } from './ui/pyq-ui.js';
 
 const pages = [...document.querySelectorAll('.page')];
+
+// Pages that were renamed, so old links keep working.
+const OLD_NAMES = { papers: 'pyq-papers' };
 const links = [...document.querySelectorAll('.site-nav a')];
 const menuButton = document.getElementById('menu-toggle');
 
 /** Show the page named in the address and mark its link as current. */
 function showPage(focusHeading) {
-  const name = location.hash.slice(1).split('?')[0] || 'home';
+  const asked = location.hash.slice(1).split('?')[0] || 'home';
+  const name = OLD_NAMES[asked] ?? asked;
   const page = document.getElementById(`page-${name}`) ?? document.getElementById('page-home');
   for (const p of pages) p.hidden = p !== page;
   for (const a of links) {
@@ -49,5 +53,5 @@ initBuilder();
 initCombinational();
 initFlipFlops();
 initCounters();
-initPapers();
+initPyq();
 showPage(false);

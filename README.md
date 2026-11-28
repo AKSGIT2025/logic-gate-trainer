@@ -59,7 +59,10 @@ and the **Start here** page suggests an order to study them in.
 | Flip-flop trace | Predict Q after each of 6 clock pulses for SR, JK, D and T flip-flops. After checking: what each edge did (set, reset, toggle, no change) and a timing diagram | Unit 5: flip-flops, characteristic tables |
 | Counter quiz | Predict the next 3 states of binary up/down and mod-n counters (mod-4 to mod-16), with a state diagram showing the path | Unit 5: synchronous counters, state diagrams |
 
-### Previous RTU papers
+### RTU PYQ (previous year questions)
+
+A separate section of the app (its own block in the sidebar and on the start page) with three pages: **Overview** (most-asked topics and the list of papers), **Papers by year**, and **Questions by topic**.
+
 
 | Feature | What it does |
 |---|---|
@@ -173,7 +176,7 @@ js/circuit.js          circuit builder logic: wiring rules, simulation, expressi
 js/combinational.js    adders, subtractors, comparators, decoders, encoders, MUX/DEMUX, code converters, parity
 js/flipflops.js        SR/JK/D/T flip-flops, counters (also built from T flip-flops)
 js/minterms.js         Σm / ΠM notation with don't cares: parsing, truth table, minimization, answer checking
-js/papers.js           previous RTU papers: question summaries, topics, practice links, topic statistics
+js/papers.js           RTU PYQ data: question summaries, topics, practice links, topic statistics
 js/app.js              starts every section, shows one page at a time
 js/ui/                 page code only (no logic): one file per section
 tests/                 unit tests for every logic module (node --test)

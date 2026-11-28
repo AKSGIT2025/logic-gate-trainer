@@ -47,8 +47,12 @@
         <a href="#flipflops" data-page="flipflops">Flip-flops</a>
         <a href="#counters" data-page="counters">Counters</a>
 
-        <p class="nav-group">Exam practice</p>
-        <a href="#papers" data-page="papers">Previous RTU papers</a>
+        <div class="nav-pyq">
+          <p class="nav-group nav-group-pyq">RTU PYQ</p>
+          <a href="#pyq" data-page="pyq">Overview</a>
+          <a href="#pyq-papers" data-page="pyq-papers">Papers by year</a>
+          <a href="#pyq-topics" data-page="pyq-topics">Questions by topic</a>
+        </div>
       </nav>
 
       <p class="legend"><span class="bit bit-1">1</span> HIGH (on) <span class="bit bit-0">0</span> LOW (off)</p>
@@ -72,8 +76,15 @@
           <li><a href="#combinational"><strong>Combinational circuits</strong><span>Adders, subtractors, comparators, decoders, encoders, multiplexers, code converters and parity circuits.</span><em>Unit 4</em></a></li>
           <li><a href="#flipflops"><strong>Flip-flops</strong><span>Follow Q through a clock sequence for SR, JK, D and T flip-flops.</span><em>Unit 5</em></a></li>
           <li><a href="#counters"><strong>Counters</strong><span>Predict the next states of up, down and mod-n counters.</span><em>Unit 5</em></a></li>
-          <li><a href="#papers"><strong>Previous RTU papers</strong><span>Ten past papers, question by question, with a link to practise each one here. See which topics come up every year.</span><em>Exam practice</em></a></li>
         </ol>
+
+        <h2 class="section-title home-pyq-title">Preparing for the exam?</h2>
+        <a class="home-pyq" href="#pyq">
+          <span class="pyq-badge">RTU PYQ</span>
+          <strong>RTU previous year questions</strong>
+          <span>Past papers question by question, the most-asked topics, and a link from each question to the page where you can practise it.</span>
+          <span class="home-pyq-stats" id="home-pyq-stats"></span>
+        </a>
       </section>
 
       <!-- ================= Gate reference ================= -->
@@ -326,23 +337,56 @@
         </div>
       </section>
 
-      <!-- ================= Previous RTU papers ================= -->
-      <section class="page" id="page-papers" aria-labelledby="papers-title" hidden>
+      <!-- ================= RTU PYQ: overview ================= -->
+      <section class="page pyq-page" id="page-pyq" aria-labelledby="pyq-title" hidden>
         <header class="page-head">
-          <h1 id="papers-title">Previous RTU papers</h1>
-          <p class="page-intro">Past Digital Electronics papers, question by question. Each question is summarised here, tagged with its topic and linked to the page where you can practise it. Open the original paper for the exact wording.</p>
-          <p class="subtle" id="papers-summary"></p>
-          <p class="key-idea" id="papers-key"></p>
+          <p class="pyq-badge">RTU PYQ</p>
+          <h1 id="pyq-title">RTU previous year questions</h1>
+          <p class="page-intro">Past RTU Digital Electronics papers, question by question. Every question is tagged with its topic and, where this app can help, linked to the page to practise it.</p>
+          <p class="subtle" id="pyq-summary"></p>
         </header>
+        <div id="pyq-tabs-overview"></div>
 
-        <div class="papers-controls">
-          <div class="picker" id="papers-view" role="group" aria-label="Show papers"></div>
-          <div class="papers-filter" id="papers-filter"></div>
+        <div class="card">
+          <h2>Most asked topics</h2>
+          <p class="subtle">Choose a topic to see its questions from every paper.</p>
+          <ul class="topic-bars" id="pyq-topic-bars"></ul>
         </div>
 
-        <div id="papers-list"></div>
+        <h2 class="section-title">Papers</h2>
+        <ul class="pyq-paper-grid" id="pyq-paper-grid"></ul>
+        <p id="pyq-credit-overview"></p>
+      </section>
 
-        <p class="papers-credit subtle">Papers: RTU (Rajasthan Technical University) B.Tech III semester examinations. The scanned papers are hosted at <a id="papers-source" target="_blank" rel="noopener">ersahilkagyan.com</a>. Question summaries on this page are written for this app; check the original paper for the exact question.</p>
+      <!-- ================= RTU PYQ: papers by year ================= -->
+      <section class="page pyq-page" id="page-pyq-papers" aria-labelledby="pyq-papers-title" hidden>
+        <header class="page-head">
+          <p class="pyq-badge">RTU PYQ</p>
+          <h1 id="pyq-papers-title">Papers by year</h1>
+          <p class="page-intro">Each paper with its questions in order. Open the original paper for the exact wording.</p>
+        </header>
+        <div id="pyq-tabs-papers"></div>
+
+        <div class="pyq-controls">
+          <nav class="picker pyq-years" id="pyq-years" aria-label="Jump to a year"></nav>
+          <div class="pyq-filter" id="pyq-paper-filter"></div>
+        </div>
+        <div id="pyq-paper-list"></div>
+        <p id="pyq-credit-papers"></p>
+      </section>
+
+      <!-- ================= RTU PYQ: questions by topic ================= -->
+      <section class="page pyq-page" id="page-pyq-topics" aria-labelledby="pyq-topics-title" hidden>
+        <header class="page-head">
+          <p class="pyq-badge">RTU PYQ</p>
+          <h1 id="pyq-topics-title">Questions by topic</h1>
+          <p class="page-intro">Every question on one topic, from all the papers, newest first. The number on each topic is how many times it has been asked.</p>
+        </header>
+        <div id="pyq-tabs-topics"></div>
+
+        <nav class="picker" id="pyq-topic-picker" aria-label="Choose a topic"></nav>
+        <div id="pyq-topic-list"></div>
+        <p id="pyq-credit-topics"></p>
       </section>
 
       <footer class="site-footer">
