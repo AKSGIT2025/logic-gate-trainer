@@ -85,10 +85,12 @@ app links to them rather than copying them.
 
 The **About us** page (last link in the sidebar, and in the footer) describes
 the project and shows the college, the team and our guide, with LinkedIn
-links. The college logo and the guide's photo are in `assets/`. A team
-member's LinkedIn button appears once its address is filled in: set the
-`href` of `#linkedin-akshat`, `#linkedin-anushka` or `#linkedin-raghav` in
-`index.html` and remove its `hidden` attribute.
+links. The college logo, the guide's photo and the team photos are in
+`assets/`. A team member's card shows initials until a photo is added: swap
+the `<span class="avatar">` for an `<img class="avatar">`. A LinkedIn button
+appears once its address is filled in: set the `href` of `#linkedin-akshat`,
+`#linkedin-anushka` or `#linkedin-raghav` in `index.html` and remove its
+`hidden` attribute.
 
 ### Unit 4 circuits
 
@@ -195,7 +197,7 @@ js/papers.js           RTU PYQ data: question summaries, topics, practice links,
 js/answers.js          RTU PYQ answers, which questions share an answer, and the answer markup reader
 js/app.js              starts every section, shows one page at a time
 js/ui/                 page code only (no logic): one file per section
-assets/                college logo and guide photo for the About us page
+assets/                college logo, guide and team photos for the About us page
 tests/                 unit tests for every logic module (node --test)
 serve.js               small local web server (Node built-ins only)
 ```
