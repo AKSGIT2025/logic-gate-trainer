@@ -398,6 +398,18 @@ export function questionsOnTopic(topic, papers = PAPERS) {
     .flatMap((paper) => paper.questions.filter((x) => x.topic === topic).map((question) => ({ paper, question })));
 }
 
+/**
+ * Marks for one question of a part, read from the paper's pattern
+ * ("Part B: 5 of 7 (4 each)" → 4). Null for the older unit-wise papers.
+ */
+export function partMarks(paper, part) {
+  const m = paper.pattern.match(new RegExp(`Part ${part}:[^(]*\\((\\d+)`));
+  return m ? Number(m[1]) : null;
+}
+
+/** A paper's session without the bracket, e.g. "January 2025". */
+export const shortSession = (paper) => paper.session.replace(/\s*\(.*\)\s*$/, '');
+
 /** What a practice link says, e.g. "Solve on the K-map page". */
 export function practiseLabel(link) {
   switch (link.page) {

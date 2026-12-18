@@ -6,8 +6,10 @@ Boolean expressions with Karnaugh maps and the Quine-McCluskey method. Every
 answer gets immediate, step-by-step feedback, which makes it useful for viva
 preparation and self-study.
 
-B.Tech 2nd year Digital Electronics project, RTU Kota.
+B.Tech 2nd year Digital Electronics project, Geetanjali Institute of Technical
+Studies (affiliated to RTU Kota).
 Team: Akshat Vaishnav, Anushka Sharma, Raghav Shukla.
+Guide: Rakesh Jain, Assistant Professor, ECE.
 
 ## Run it
 
@@ -61,19 +63,32 @@ and the **Start here** page suggests an order to study them in.
 
 ### RTU PYQ (previous year questions)
 
-A separate section of the app (its own block in the sidebar and on the start page) with three pages: **Overview** (most-asked topics and the list of papers), **Papers by year**, and **Questions by topic**.
+A separate section of the app (its own block in the sidebar and on the start page) with three pages: **Overview** (most-asked topics, the questions that keep coming back, and the list of papers), **Papers by year**, and **Questions by topic**.
 
 
 | Feature | What it does |
 |---|---|
 | Paper index | Ten RTU B.Tech III-semester Digital Electronics papers (January 2012 to 2025-26), 213 questions. Each question is summarised in our own words, tagged with one of seven topics, and linked to the original scanned paper |
+| Answers | Every question has a worked answer under a **Show answer** button: steps, truth and excitation tables, K-map groups, and the final result highlighted. **Show all answers** opens a whole paper at once. Every minimised function, MUX setting, counter design and conversion in the answers is checked by `tests/answers.test.js` |
+| Repeated questions | A question asked in several papers shares one answer, so the app knows it is the same question. Each question shows **Asked N×**; the topic page lists each question once with every paper it came from, most asked first (or newest first), and the overview lists the ten most repeated |
+| Search | Search every question in every paper by a word, e.g. *adder* or *race-around* |
 | Practise links | Questions that the app can help with link straight to the right page, already set up: a K-map question opens the truth-table page with its Σm(…) + d(…) function, a code-converter question opens that circuit, and a flip-flop question opens that flip-flop |
-| By topic | Bars show how many questions each topic has had and in how many papers. Choosing a topic lists its questions from every year |
+| By topic | Bars show how many questions each topic has had and in how many papers. Choosing a topic lists its questions from every year, repeats grouped |
+| Marks | Each part shows its marks (e.g. Part B, 4 marks each), so you know how long an answer should be |
 | Minterm notation | The truth-table page accepts exam notation: `F(A,B,C,D) = Σm(0, 2, 5) + d(1, 3)` or `ΠM(4, 6)`. Don't cares show as X in the truth table and K-map, are used to make bigger groups, and are ignored when your own answer is checked |
 
 The scanned papers are hosted at
 [ersahilkagyan.com](https://www.ersahilkagyan.com/Pages/CS-IT/3DE.html); the
 app links to them rather than copying them.
+
+### About us
+
+The **About us** page (last link in the sidebar, and in the footer) describes
+the project and shows the college, the team and our guide, with LinkedIn
+links. The college logo and the guide's photo are in `assets/`. A team
+member's LinkedIn button appears once its address is filled in: set the
+`href` of `#linkedin-akshat`, `#linkedin-anushka` or `#linkedin-raghav` in
+`index.html` and remove its `hidden` attribute.
 
 ### Unit 4 circuits
 
@@ -177,8 +192,10 @@ js/combinational.js    adders, subtractors, comparators, decoders, encoders, MUX
 js/flipflops.js        SR/JK/D/T flip-flops, counters (also built from T flip-flops)
 js/minterms.js         Σm / ΠM notation with don't cares: parsing, truth table, minimization, answer checking
 js/papers.js           RTU PYQ data: question summaries, topics, practice links, topic statistics
+js/answers.js          RTU PYQ answers, which questions share an answer, and the answer markup reader
 js/app.js              starts every section, shows one page at a time
 js/ui/                 page code only (no logic): one file per section
+assets/                college logo and guide photo for the About us page
 tests/                 unit tests for every logic module (node --test)
 serve.js               small local web server (Node built-ins only)
 ```

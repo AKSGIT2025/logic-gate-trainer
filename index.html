@@ -53,6 +53,8 @@
           <a href="#pyq-papers" data-page="pyq-papers">Papers by year</a>
           <a href="#pyq-topics" data-page="pyq-topics">Questions by topic</a>
         </div>
+
+        <a class="nav-about" href="#about" data-page="about">About us</a>
       </nav>
 
       <p class="legend"><span class="bit bit-1">1</span> HIGH (on) <span class="bit bit-0">0</span> LOW (off)</p>
@@ -82,7 +84,7 @@
         <a class="home-pyq" href="#pyq">
           <span class="pyq-badge">RTU PYQ</span>
           <strong>RTU previous year questions</strong>
-          <span>Past papers question by question, the most-asked topics, and a link from each question to the page where you can practise it.</span>
+          <span>Past papers question by question with worked answers, the questions that keep coming back, and a link from each question to the page where you can practise it.</span>
           <span class="home-pyq-stats" id="home-pyq-stats"></span>
         </a>
       </section>
@@ -342,7 +344,7 @@
         <header class="page-head">
           <p class="pyq-badge">RTU PYQ</p>
           <h1 id="pyq-title">RTU previous year questions</h1>
-          <p class="page-intro">Past RTU Digital Electronics papers, question by question. Every question is tagged with its topic and, where this app can help, linked to the page to practise it.</p>
+          <p class="page-intro">Past RTU Digital Electronics papers, question by question, with a worked answer for every question. Each question is tagged with its topic and, where this app can help, linked to the page to practise it.</p>
           <p class="subtle" id="pyq-summary"></p>
         </header>
         <div id="pyq-tabs-overview"></div>
@@ -351,6 +353,12 @@
           <h2>Most asked topics</h2>
           <p class="subtle">Choose a topic to see its questions from every paper.</p>
           <ul class="topic-bars" id="pyq-topic-bars"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Questions that keep coming back</h2>
+          <p class="subtle">The same question, asked in several papers. Learn these first. Choose one to see its answer.</p>
+          <ol class="repeats" id="pyq-repeats"></ol>
         </div>
 
         <h2 class="section-title">Papers</h2>
@@ -363,7 +371,7 @@
         <header class="page-head">
           <p class="pyq-badge">RTU PYQ</p>
           <h1 id="pyq-papers-title">Papers by year</h1>
-          <p class="page-intro">Each paper with its questions in order. Open the original paper for the exact wording.</p>
+          <p class="page-intro">Each paper with its questions in order and an answer under every question. Open the original paper for the exact wording.</p>
         </header>
         <div id="pyq-tabs-papers"></div>
 
@@ -380,17 +388,78 @@
         <header class="page-head">
           <p class="pyq-badge">RTU PYQ</p>
           <h1 id="pyq-topics-title">Questions by topic</h1>
-          <p class="page-intro">Every question on one topic, from all the papers, newest first. The number on each topic is how many times it has been asked.</p>
+          <p class="page-intro">Every question on one topic, from all the papers. A question asked in several papers is shown once, with every paper it came from, so the most repeated questions come first. The number on each topic is how many times it has been asked.</p>
         </header>
         <div id="pyq-tabs-topics"></div>
 
         <nav class="picker" id="pyq-topic-picker" aria-label="Choose a topic"></nav>
+        <div class="pyq-controls pyq-topic-tools" id="pyq-topic-tools"></div>
         <div id="pyq-topic-list"></div>
         <p id="pyq-credit-topics"></p>
       </section>
 
+      <!-- ================= About us ================= -->
+      <section class="page about-page" id="page-about" aria-labelledby="about-title" hidden>
+        <header class="about-hero">
+          <img class="college-logo" src="assets/gits-logo.png" width="300" height="300"
+               alt="Geetanjali Institute of Technical Studies logo: GITS, with the motto तमसो मा ज्योतिर्गमय, Darkness to Light">
+          <div>
+            <p class="about-kicker">A Digital Electronics project</p>
+            <h1 id="about-title">About us</h1>
+            <p class="college-name">Geetanjali Institute of Technical Studies</p>
+            <p class="college-place">Udaipur, Rajasthan · Affiliated to Rajasthan Technical University, Kota</p>
+          </div>
+        </header>
+
+        <div class="card about-project">
+          <h2>The project</h2>
+          <p><strong>Logic Gate Trainer</strong> is our Digital Electronics project: a website for practising the subject one topic at a time. Every exercise checks the answer straight away, and when an answer is wrong it shows the working, so a student can see why.</p>
+          <ul class="about-list">
+            <li><strong>Logic gates.</strong> A reference for all seven gates and a quiz that traces the signal through small circuits, including De Morgan forms.</li>
+            <li><strong>Boolean algebra.</strong> Type any expression or minterm list to get its truth table, K-map and simplest form by the Quine-McCluskey method, and check your own simplification.</li>
+            <li><strong>Circuit builder.</strong> Wire gates on a board and watch the signals, with tasks from universal gates to adders, decoders and code converters.</li>
+            <li><strong>Combinational and sequential circuits.</strong> Adders, multiplexers, decoders and code converters; SR, JK, D and T flip-flops; up, down and mod-n counters.</li>
+            <li><strong>RTU previous year questions.</strong> Past papers from 2012 onwards, question by question, with a worked answer for each and the most repeated questions picked out.</li>
+          </ul>
+          <p class="subtle">It follows the RTU B.Tech Digital Electronics syllabus and runs in any browser, on a phone or a computer, with nothing to install.</p>
+        </div>
+
+        <h2 class="section-title">Made by</h2>
+        <ul class="team">
+          <li class="person">
+            <span class="avatar" aria-hidden="true">AV</span>
+            <span class="person-name">Akshat Vaishnav</span>
+            <span class="person-role">B.Tech student</span>
+            <a class="linkedin" id="linkedin-akshat" hidden target="_blank" rel="noopener"><span class="in" aria-hidden="true">in</span> LinkedIn<span class="visually-hidden">: Akshat Vaishnav</span></a>
+          </li>
+          <li class="person">
+            <span class="avatar" aria-hidden="true">AS</span>
+            <span class="person-name">Anushka Sharma</span>
+            <span class="person-role">B.Tech student</span>
+            <a class="linkedin" id="linkedin-anushka" hidden target="_blank" rel="noopener"><span class="in" aria-hidden="true">in</span> LinkedIn<span class="visually-hidden">: Anushka Sharma</span></a>
+          </li>
+          <li class="person">
+            <span class="avatar" aria-hidden="true">RS</span>
+            <span class="person-name">Raghav Shukla</span>
+            <span class="person-role">B.Tech student</span>
+            <a class="linkedin" id="linkedin-raghav" hidden target="_blank" rel="noopener"><span class="in" aria-hidden="true">in</span> LinkedIn<span class="visually-hidden">: Raghav Shukla</span></a>
+          </li>
+        </ul>
+
+        <h2 class="section-title">Under the guidance of</h2>
+        <div class="card guide">
+          <img class="guide-photo" src="assets/rakesh-jain.jpg" width="720" height="602" alt="Rakesh Jain">
+          <div>
+            <p class="guide-name">Rakesh Jain</p>
+            <p class="guide-role">Assistant Professor, Department of Electronics and Communication Engineering (ECE)</p>
+            <p class="guide-college">Geetanjali Institute of Technical Studies</p>
+            <a class="linkedin" href="https://www.linkedin.com/in/rakesh-jain-54a4713a2" target="_blank" rel="noopener"><span class="in" aria-hidden="true">in</span> LinkedIn<span class="visually-hidden">: Rakesh Jain</span></a>
+          </div>
+        </div>
+      </section>
+
       <footer class="site-footer">
-        <p>Logic Gate Quiz &amp; Truth Table Practice Trainer. B.Tech Digital Electronics project, RTU Kota.</p>
+        <p>Logic Gate Trainer, a Digital Electronics project at Geetanjali Institute of Technical Studies (RTU Kota), by Akshat Vaishnav, Anushka Sharma and Raghav Shukla. <a href="#about">About us</a></p>
       </footer>
     </main>
   </div>
